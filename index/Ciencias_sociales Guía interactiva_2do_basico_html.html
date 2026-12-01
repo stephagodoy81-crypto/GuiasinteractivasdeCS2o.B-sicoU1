@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizarra Digital: Ciencias Sociales y su Utilidad - 2do Básico</title>
+  <style>
+    /* =========================================================
+       MANUAL DE IDENTIDAD VISUAL - COLEGIO MONTANO
+       Azul Principal: #1269A8
+       Amarillo Brillante: #F7D615
+       Verde Grisáceo: #54887D
+       Azul Claro: #88B5C7
+       Verde Oliva Claro: #A6B046
+       Blanco Suave: #F2F5E9
+       ========================================================= */
+
+    :root {
+      --azul-principal: #1269A8;
+      --amarillo-brillante: #F7D615;
+      --verde-grisaceo: #54887D;
+      --azul-claro: #88B5C7;
+      --verde-oliva: #A6B046;
+      --blanco-suave: #F2F5E9;
+      --texto-oscuro: #2C3E50;
+      --sombra: rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #E9ECEF;
+      padding: 15px;
+      color: var(--texto-oscuro);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* CONTENEDOR TIPO PIZARRA DIGITAL */
+    .pizarra-container {
+      width: 100%;
+      max-width: 1100px;
+      background-color: var(--blanco-suave);
+      border: 6px solid var(--amarillo-brillante);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px var(--sombra);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ENCABEZADO DE LA PIZARRA */
+    .pizarra-header {
+      background-color: var(--azul-principal);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 3px solid var(--verde-grisaceo);
+    }
+
+    .header-branding {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-branding img {
+      height: 50px;
+      background: white;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .header-title h1 {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--amarillo-brillante);
+    }
+
+    /* BOTÓN PANTALLA COMPLETA */
+    .btn-fullscreen {
+      background-color: var(--amarillo-brillante);
+      color: var(--texto-oscuro);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-fullscreen:hover {
+      background-color: #e0c210;
+      transform: scale(1.03);
+    }
+
+    /* MENÚ DE PESTAÑAS HORIZONTALES */
+    .nav-tabs {
+      display: flex;
+      background-color: var(--verde-grisaceo);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 15px;
+      background: none;
+      border: none;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background-color 0.2s, color 0.2s;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .tab-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .tab-btn.active {
+      background-color: var(--azul-principal);
+      color: var(--amarillo-brillante);
+      border-bottom: 4px solid var(--amarillo-brillante);
+    }
+
+    /* CONTENIDO PRINCIPAL */
+    .pizarra-body {
+      padding: 25px;
+      min-height: 500px;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ESTILOS DE TEXTO Y TARJETAS */
+    h2 {
+      color: var(--azul-principal);
+      margin-bottom: 15px;
+      font-size: 1.4rem;
+      border-bottom: 2px solid var(--verde-grisaceo);
+      padding-bottom: 5px;
+    }
+
+    h3 {
+      color: var(--verde-grisaceo);
+      margin: 15px 0 10px 0;
+      font-size: 1.1rem;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background-color: white;
+      border-left: 5px solid var(--azul-principal);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .card-ejercicio {
+      background-color: #EBF3F6;
+      border: 1px solid var(--azul-claro);
+      border-left: 5px solid var(--verde-grisaceo);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+    }
+
+    /* ETIQUETAS DE NIVEL */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      border-radius: 4px;
+      color: white;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .badge-basico { background-color: var(--verde-oliva); }
+    .badge-intermedio { background-color: var(--azul-principal); }
+    .badge-avanzado { background-color: #D9534F; }
+
+    /* BOTONES INTERACTIVOS Y SOLUCIONES OCULTAS */
+    .btn-solucion {
+      background-color: var(--verde-grisaceo);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn-solucion:hover {
+      background-color: #3f6860;
+    }
+
+    .solucion-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background-color: #E2ECE9;
+      border-radius: 6px;
+      border-left: 4px solid var(--verde-oliva);
+      font-size: 0.9rem;
+    }
+
+    /* ELEMENTOS GRÁFICOS INTERACTIVOS EN TEORÍA */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .disciplina-box {
+      background-color: white;
+      border: 1px solid var(--azul-claro);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .disciplina-box h4 {
+      color: var(--azul-principal);
+      margin-bottom: 5px;
+    }
+
+    /* FOOTER PIZARRA */
+    .pizarra-footer {
+      background-color: var(--azul-principal);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.8rem;
+      border-top: 2px solid var(--amarillo-brillante);
+    }
+
+    @media (max-width: 600px) {
+      .header-title h1 { font-size: 1.1rem; }
+      .pizarra-body { padding: 15px; }
+      .tab-btn { font-size: 0.85rem; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="pizarra-container" id="pizarra">
+  <!-- ENCABEZADO -->
+  <header class="pizarra-header">
+    <div class="header-branding">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Logo Colegio Montano">
+      <div class="header-title">
+        <h1>Ciencias Sociales y su Utilidad</h1>
+        <p>Segundo Básico | Guía de Estudio Interactiva</p>
+      </div>
+    </div>
+    <button class="btn-fullscreen" onclick="toggleFullscreen()">
+      ⛶ Pantalla completa
+    </button>
+  </header>
+
+  <!-- NAVEGACIÓN DE PESTAÑAS -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('teoria')">1. Teoría</button>
+    <button class="tab-btn" onclick="switchTab('ejemplos')">2. Ejemplos</button>
+    <button class="tab-btn" onclick="switchTab('ejercicios')">3. Ejercicios</button>
+    <button class="tab-btn" onclick="switchTab('reflexion')">4. Reflexión Crítica</button>
+    <button class="tab-btn" onclick="switchTab('evaluacion')">5. Evaluación Formativa</button>
+  </nav>
+
+  <!-- CONTENIDO DE LAS PESTAÑAS -->
+  <main class="pizarra-body">
+
+    <!-- SECCIÓN 1: TEORÍA -->
+    <section id="teoria" class="tab-content active">
+      <h2>Concepto General de las Ciencias Sociales</h2>
+      <div class="card">
+        <p>Las <strong>Ciencias Sociales</strong> son aquellas disciplinas que estudian los aspectos sociales y culturales del comportamiento humano. Analizan tanto a la sociedad en su conjunto como las interacciones entre los individuos y los grupos que las conforman.</p>
+        <p>A diferencia de las Ciencias Naturales (que analizan el mundo físico y natural mediante experimentos de laboratorio), las ciencias sociales investigan hechos históricos y culturales que no pueden recrearse artificialmente en un laboratorio.</p>
+      </div>
+
+      <h2>Principales Disciplinas y su Objeto de Estudio</h2>
+      <div class="grid-2">
+        <div class="disciplina-box">
+          <h4>Historia</h4>
+          <p>Estudia y narra el pasado documentado de la humanidad a través del tiempo.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Geografía</h4>
+          <p>Analiza el entorno natural y el espacio organizado/construido por el ser humano.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Sociología</h4>
+          <p>Estudia de forma sistemática la sociedad, los patrones sociales y las instituciones.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Antropología</h4>
+          <p>Estudia al ser humano de forma holística, integrando aspectos biológicos y culturales.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Economía</h4>
+          <p>Investiga cómo las sociedades producen, distribuyen y administran recursos para satisfacer necesidades.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Ciencias Políticas</h4>
+          <p>Estudia la teoría, práctica y organización de los sistemas de gobierno y el poder público.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Psicología</h4>
+          <p>Estudia la mente, la conducta individual y los procesos cognitivos humanos.</p>
+        </div>
+        <div class="disciplina-box">
+          <h4>Lingüística</h4>
+          <p>Investiga la naturaleza, origen y evolución del lenguaje humano y la comunicación.</p>
+        </div>
+      </div>
+
+      <h2 style="margin-top: 20px;">Utilidad e Importancia de las Ciencias Sociales</h2>
+      <div class="card" style="border-left-color: var(--verde-oliva);">
+        <ul>
+          <li><strong>Comprensión de la realidad social:</strong> Permiten interpretar problemas actuales como la pobreza, la migración o la contaminación.</li>
+          <li><strong>Desarrollo del pensamiento crítico:</strong> Ayudan a cuestionar la información y formar opiniones fundamentadas.</li>
+          <li><strong>Fomento de la ciudadanía activa:</strong> Promueven el respeto a los derechos humanos, la democracia y la convivencia pacífica.</li>
+          <li><strong>Toma de decisiones informada:</strong> Guían a los gobiernos y comunidades en la creación de políticas públicas efectivas.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: EJEMPLOS RESUELTOS -->
+    <section id="ejemplos" class="tab-content">
+      <h2>Ejemplos Analizados por Nivel</h2>
+
+      <h3>Nivel Básico (Identificación Conceptual)</h3>
+      <div class="card">
+        <span class="badge badge-basico">Ejemplo 1</span>
+        <p><strong>Situación:</strong> Un investigador estudia un fósil humano e instrumentos de piedra para comprender las costumbres de los primeros pobladores.</p>
+        <p><strong>Disciplina aplicada:</strong> <em>Antropología / Arqueología.</em></p>
+      </div>
+      <div class="card">
+        <span class="badge badge-basico">Ejemplo 2</span>
+        <p><strong>Situación:</strong> Análisis del mapa topográfico y del clima del departamento de Quetzaltenango.</p>
+        <p><strong>Disciplina aplicada:</strong> <em>Geografía.</em></p>
+      </div>
+      <div class="card">
+        <span class="badge badge-basico">Ejemplo 3</span>
+        <p><strong>Situación:</strong> Estudio de las causas y consecuencias de la Independencia de Centroamérica en 1821.</p>
+        <p><strong>Disciplina aplicada:</strong> <em>Historia.</em></p>
+      </div>
+      <div class="card">
+        <span class="badge badge-basico">Ejemplo 4</span>
+        <p><strong>Situación:</strong> Investigación sobre la inflación y el costo de la canasta básica familiar en Guatemala.</p>
+        <p><strong>Disciplina aplicada:</strong> <em>Economía.</em></p>
+      </div>
+      <div class="card">
+        <span class="badge badge-basico">Ejemplo 5</span>
+        <p><strong>Situación:</strong> Estudio sobre el funcionamiento del Congreso de la República y la emisión de leyes.</p>
+        <p><strong>Disciplina aplicada:</strong> <em>Ciencias Políticas.</em></p>
+      </div>
+
+      <h3>Nivel Intermedio (Diferenciación y Relación)</h3>
+      <div class="card">
+        <span class="badge badge-intermedio">Ejemplo 6</span>
+        <p><strong>Diferencia de método:</strong> ¿En qué se diferencia un experimento biológico de una investigación sociológica sobre la violencia comunitaria?</p>
+        <p><strong>Análisis:</strong> La biología utiliza experimentos de laboratorio controlados y reproducibles. La sociología utiliza métodos cualitativos/cuantitativos (encuestas, entrevistas) basados en la vida real, donde no se pueden aislar todas las variables de forma artificial.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-intermedio">Ejemplo 7</span>
+        <p><strong>Clasificación:</strong> ¿A qué grupo de Ciencias Sociales pertenece la Psicología?</p>
+        <p><strong>Análisis:</strong> Pertenece al grupo que estudia el <em>sistema cognitivo humano</em> y los procesos mentales del individuo.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-intermedio">Ejemplo 8</span>
+        <p><strong>Evolución Histórica:</strong> ¿Qué papel jugó la Ilustración en el origen de las Ciencias Sociales?</p>
+        <p><strong>Análisis:</strong> Consolidó la revolución científica e impulsó que la "filosofía moral" evolucionara hacia estudios sistemáticos de la sociedad, reemplazando explicaciones dogmáticas por explicaciones racionales.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-intermedio">Ejemplo 9</span>
+        <p><strong>Similitud con Ciencias Naturales:</strong> Menciona dos puntos de convergencia entre ciencias sociales y naturales.</p>
+        <p><strong>Análisis:</strong> Ambos tipos de ciencias son empíricas (requieren datos observados) e intentan establecer generalizaciones explicativas a partir de la evidencia.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-intermedio">Ejemplo 10</span>
+        <p><strong>Relación Interdisciplinaria:</strong> ¿Cómo apoya la Geografía a la Historia?</p>
+        <p><strong>Análisis:</strong> La Geografía brinda el escenario espacial (relieve, clima, recursos) donde se desarrollan los hechos históricos de los pueblos.</p>
+      </div>
+
+      <h3>Nivel Avanzado (Integración e Interdisciplinariedad)</h3>
+      <div class="card">
+        <span class="badge badge-avanzado">Ejemplo 11</span>
+        <p><strong>Fenómeno Complejo:</strong> Fenómeno de la Migración en Centroamérica.</p>
+        <p><strong>Enfoque Interdisciplinario:</strong>
+          <br>• <em>Economía:</em> Analiza la falta de empleo y las remesas.
+          <br>• <em>Sociología:</em> Estudia el impacto en la estructura familiar.
+          <br>• <em>Ciencias Políticas:</em> Analiza las políticas migratorias de los gobiernos.
+          <br>• <em>Geografía:</em> Traza las rutas y transformaciones del territorio.
+        </p>
+      </div>
+      <div class="card">
+        <span class="badge badge-avanzado">Ejemplo 12</span>
+        <p><strong>Análisis Crítico del Positivismo:</strong> Impacto del Positivismo de Auguste Comte.</p>
+        <p><strong>Análisis:</strong> Comte intentó aplicar el modelo rígido de las ciencias físicas (llamado inicialmente "física social") a la sociedad. Aunque otorgó carácter científico a las ciencias sociales, más adelante se comprendió que el ser humano es impredecible y requiere métodos cualitativos e interpretativos.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-avanzado">Ejemplo 13</span>
+        <p><strong>Predecibilidad vs. Complejidad:</strong> ¿Por qué un economista no puede predecir el comportamiento del mercado con la misma precisión que un astrónomo predice un eclipse?</p>
+        <p><strong>Análisis:</strong> El astrónomo trabaja con variables físicas constantes y aisladas. El economista trabaja con decisiones humanas compuestas de factores emocionales, culturales, políticos e inesperados no controlables en laboratorio.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-avanzado">Ejemplo 14</span>
+        <p><strong>Diferencia entre Ciencias Sociales y Humanidades:</strong> Caso de la Historia.</p>
+        <p><strong>Análisis:</strong> Como <em>Ciencia Social</em>, la historia busca patrones, generalizaciones y causas objetivas de los fenómenos. Como <em>Humanidad</em>, se centra en la interpretación crítica, particular y narrativa del texto o experiencia humana.</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-avanzado">Ejemplo 15</span>
+        <p><strong>Aplicación de Datos Experienciales:</strong> Evaluación de un Programa Social Educativo.</p>
+        <p><strong>Análisis:</strong> Combina análisis cualitativo (historias de vida, entrevistas a estudiantes y docentes) con análisis cuantitativo (porcentajes de deserción, estadísticas de notas) para medir el impacto real en la comunidad escolar.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: EJERCICIOS PRÁCTICOS -->
+    <section id="ejercicios" class="tab-content">
+      <h2>Ejercicios de Aplicación Práctica</h2>
+
+      <h3>Nivel Básico</h3>
+      <div class="card-ejercicio">
+        <span class="badge badge-basico">Ejercicio 1</span>
+        <p>Identifica la disciplina social que estudiaría la variación del precio del maíz en los mercados locales durante este año.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e1')">Mostrar solución</button>
+        <div id="sol-e1" class="solucion-box">
+          <strong>Solución:</strong> Economía. Estudia la producción, distribución y consumo de bienes en la sociedad.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-basico">Ejercicio 2</span>
+        <p>¿Qué ciencia social analiza las tradiciones y rituales de los pueblos mayas en el siglo XXI?</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e2')">Mostrar solución</button>
+        <div id="sol-e2" class="solucion-box">
+          <strong>Solución:</strong> Antropología Cultural.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-basico">Ejercicio 3</span>
+        <p>Clasifica si la invención de la escritura corresponde al inicio del estudio de la Historia o de la Biología.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e3')">Mostrar solución</button>
+        <div id="sol-e3" class="solucion-box">
+          <strong>Solución:</strong> Corresponde a la Historia (marca tradicional del inicio del registro histórico documentado).
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-basico">Ejercicio 4</span>
+        <p>Menciona qué disciplina estudia cómo influyen los líderes de opinión en la decisión del voto ciudadano.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e4')">Mostrar solución</button>
+        <div id="sol-e4" class="solucion-box">
+          <strong>Solución:</strong> Ciencias Políticas (Politología).
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-basico">Ejercicio 5</span>
+        <p>¿Qué tipo de datos (experienciales o de laboratorio) son los más habituales en Ciencias Sociales?</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e5')">Mostrar solución</button>
+        <div id="sol-e5" class="solucion-box">
+          <strong>Solución:</strong> Datos experienciales (entrevistas, encuestas, observación de la vida real).
+        </div>
+      </div>
+
+      <h3>Nivel Intermedio</h3>
+      <div class="card-ejercicio">
+        <span class="badge badge-intermedio">Ejercicio 6</span>
+        <p>Un equipo de investigadores aplicará encuestas y realizará grupos de enfoque para evaluar el acoso escolar. ¿Qué métodos de análisis está combinando?</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e6')">Mostrar solución</button>
+        <div id="sol-e6" class="solucion-box">
+          <strong>Solución:</strong> Combina análisis cuantitativo (datos numéricos de encuestas) y cualitativo (testimonios e interpretación de grupos de enfoque).
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-intermedio">Ejercicio 7</span>
+        <p>Clasifica las siguientes tres ciencias en su categoría correspondiente (Cognitivo, Interacción Social, Evolución Social): Sociología, Psicología, Historia.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e7')">Mostrar solución</button>
+        <div id="sol-e7" class="solucion-box">
+          <strong>Solución:</strong>
+          <br>• Psicología -> Sistema cognitivo humano.
+          <br>• Sociología -> Interacción social humana.
+          <br>• Historia -> Evolución de las sociedades.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-intermedio">Ejercicio 8</span>
+        <p>Explica por qué no es posible realizar un experimento químico controlado sobre la Revolución Francesa.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e8')">Mostrar solución</button>
+        <div id="sol-e8" class="solucion-box">
+          <strong>Solución:</strong> Porque las Ciencias Sociales son históricas; estudian hechos singulares que ocurren una sola vez en un tiempo y espacio específicos y no pueden recrearse bajo condiciones artificiales.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-intermedio">Ejercicio 9</span>
+        <p>Diferencia el objeto de estudio de la Lingüística respecto al de la Sociología.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e9')">Mostrar solución</button>
+        <div id="sol-e9" class="solucion-box">
+          <strong>Solución:</strong> La Lingüística estudia la estructura, evolución y origen del lenguaje humano; la Sociología estudia el comportamiento e instituciones de la sociedad global.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-intermedio">Ejercicio 10</span>
+        <p>¿Quién propuso el concepto de "física social" en el siglo XIX y cuál era su objetivo?</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e10')">Mostrar solución</button>
+        <div id="sol-e10" class="solucion-box">
+          <strong>Solución:</strong> Auguste Comte. Su objetivo era otorgar al estudio de la sociedad el mismo rigor empírico y metódico de las ciencias naturales (positivismo).
+        </div>
+      </div>
+
+      <h3>Nivel Avanzado</h3>
+      <div class="card-ejercicio">
+        <span class="badge badge-avanzado">Ejercicio 11</span>
+        <p>Un municipio busca reducir el tráfico de transporte pesado. Diseña un enfoque de investigación reuniendo 3 disciplinas de Ciencias Sociales indicando el aporte específico de cada una.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e11')">Mostrar solución</button>
+        <div id="sol-e11" class="solucion-box">
+          <strong>Solución Sugerida:</strong>
+          <br>1. <strong>Geografía:</strong> Análisis de rutas, planos urbanos y flujo vial.
+          <br>2. <strong>Economía:</strong> Evaluación del costo del combustible, horarios de entrega y pérdidas por retrasos.
+          <br>3. <strong>Ciencias Políticas / Administración:</strong> Creación de reglamentos de tránsito y ordenanzas municipales.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-avanzado">Ejercicio 12</span>
+        <p>Analiza la siguiente afirmación: <em>"Las ciencias sociales no son verdaderas ciencias porque no producen leyes universales de la conducta"</em>. Argumenta a favor o en contra utilizando los conceptos aprendidos.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e12')">Mostrar solución</button>
+        <div id="sol-e12" class="solucion-box">
+          <strong>Solución:</strong> Es una afirmación falsa o limitada. Son ciencias fácticas complejas porque utilizan metodologías rigurosas, empíricas y sistemáticas para explicar la realidad social, aunque el ser humano no responde a leyes mecánicas e inamovibles como la gravedad física.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-avanzado">Ejercicio 13</span>
+        <p>Explica la relación de complementariedad entre los enfoques cualitativo y cuantitativo en una investigación sobre la deserción escolar en Guatemala.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e13')">Mostrar solución</button>
+        <div id="sol-e13" class="solucion-box">
+          <strong>Solución:</strong> El enfoque cuantitativo da las cifras precisas del problema (porcentaje de abandono por grado y zona). El enfoque cualitativo explica los factores emocionales, socioculturales y vivenciales detrás de esas cifras (entrevistas a familias).
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-avanzado">Ejercicio 14</span>
+        <p>Evalúa de qué manera los tres hitos históricos de las ciencias sociales (Ilustración, Positivismo, Consolidación Sociológica) transformaron la manera de resolver los conflictos de una comunidad.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e14')">Mostrar solución</button>
+        <div id="sol-e14" class="solucion-box">
+          <strong>Solución:</strong> Se pasó de resolver conflictos basados en supersticiones, violencia o dogmas, al empleo de diagnósticos basados en evidencias empíricas, datos estadísticos y análisis estructurales sustentados en leyes racionales y sociológicas.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <span class="badge badge-avanzado">Ejercicio 15</span>
+        <p>Compara el tratamiento del tema "La Pobreza" desde la perspectiva de las Ciencias Sociales frente a las Ciencias Humanas.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('sol-e15')">Mostrar solución</button>
+        <div id="sol-e15" class="solucion-box">
+          <strong>Solución:</strong>
+          <br>• <strong>Ciencias Sociales:</strong> Buscarán generalizaciones, indicadores de ingresos, patrones institucionales y modelos socioeconómicos.
+          <br>• <strong>Ciencias Humanas / Humanidades:</strong> Se centrarán en la vivencia ética, la expresión literaria, artística o la reflexión filosófica del sufrimiento y la condición humana.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: PREGUNTAS DE REFLEXIÓN CRÍTICA -->
+    <section id="reflexion" class="tab-content">
+      <h2>Preguntas de Reflexión Crítica</h2>
+      <p>Reflexiona detenidamente en las siguientes preguntas abiertas para discutir en el aula de clases:</p>
+
+      <div class="card" style="border-left-color: var(--amarillo-brillante);">
+        <p><strong>1. ¿Neutralidad u Objetividad?</strong></p>
+        <p>Puesto que el investigador social forma parte de la misma sociedad que investiga, ¿crees que es posible ser 100% imparcial al analizar un problema de su propio país? Justifica tu respuesta.</p>
+      </div>
+
+      <div class="card" style="border-left-color: var(--amarillo-brillante);">
+        <p><strong>2. Redes Sociales y Conducta Humana</strong></p>
+        <p>¿Qué disciplinas de las ciencias sociales deberían unirse para evaluar cómo influye el uso de Tik Tok o Instagram en el rendimiento escolar de los adolescentes de Segundo Básico?</p>
+      </div>
+
+      <div class="card" style="border-left-color: var(--amarillo-brillante);">
+        <p><strong>3. Utilidad Ciudadana</strong></p>
+        <p>¿Cómo el aprendizaje de la Historia y las Ciencias Políticas te ayuda a evitar caer en noticias falsas (Fake News) o manipulación en tiempo de elecciones?</p>
+      </div>
+
+      <div class="card" style="border-left-color: var(--amarillo-brillante);">
+        <p><strong>4. Ciencia vs. Experiencia Común</strong></p>
+        <p>Cualquier persona vive en sociedad, pero ¿por qué las opiniones cotidianas de una persona sobre un problema no sustituyen un estudio sociológico riguroso?</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: EVALUACIÓN FORMATIVA -->
+    <section id="evaluacion" class="tab-content">
+      <h2>Evaluación Formativa de Comprobación</h2>
+      <p>Resuelve los siguientes ejercicios de comprobación en tu cuaderno y presiona el botón para verificar tus respuestas.</p>
+
+      <div class="card-ejercicio">
+        <p><strong>Pregunta 1 (Opción Múltiple):</strong> Disciplina que estudia la producción, distribución y consumo de bienes y servicios para satisfacer necesidades humanas:</p>
+        <p>a) Antropología <br> b) Economía <br> c) Sociología</p>
+        <button class="btn-solucion" onclick="toggleSolucion('eval-1')">Mostrar solución</button>
+        <div id="eval-1" class="solucion-box">
+          <strong>Respuesta correcta: b) Economía.</strong>
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <p><strong>Pregunta 2 (Verdadero o Falso):</strong> Las Ciencias Sociales pueden recrear perfectamente sus objetos de estudio en laboratorios bajo condiciones artificiales idénticas a las Ciencias Naturales.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('eval-2')">Mostrar solución</button>
+        <div id="eval-2" class="solucion-box">
+          <strong>Respuesta correcta: Falso.</strong> Estudian hechos sociales e históricos de la vida real que no pueden repetirse exactamente en un laboratorio.
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <p><strong>Pregunta 3 (Completar):</strong> El término "física social" fue acuñado originalmente en el siglo XIX por el pensador positivista ________ ________.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('eval-3')">Mostrar solución</button>
+        <div id="eval-3" class="solucion-box">
+          <strong>Respuesta correcta: Auguste Comte.</strong>
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <p><strong>Pregunta 4 (Caso Práctico):</strong> Para conocer las rutas comerciales prehispánicas y el relieve por el que transitaban los antiguos mayas, se requiere la combinación principal de dos ciencias sociales: __________ y __________.</p>
+        <button class="btn-solucion" onclick="toggleSolucion('eval-4')">Mostrar solución</button>
+        <div id="eval-4" class="solucion-box">
+          <strong>Respuesta correcta: Historia (o Arqueología) y Geografía.</strong>
+        </div>
+      </div>
+
+      <div class="card-ejercicio">
+        <p><strong>Pregunta 5 (Análisis Corto):</strong> Explica brevemente por qué decimos que las ciencias sociales son "interdisciplinarias".</p>
+        <button class="btn-solucion" onclick="toggleSolucion('eval-5')">Mostrar solución</button>
+        <div id="solucion-eval-5" class="solucion-box">
+          <strong>Respuesta sugerida:</strong> Porque se interrelacionan entre sí; comparten conceptos, datos y metodologías de distintas disciplinas para comprender un fenómeno social complejo desde múltiples perspectivas.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PIZARRA -->
+  <footer class="pizarra-footer">
+    <p>Colegio Montano &copy; 2026 | Excelencia Educativa e Innovación Pedagógica</p>
+  </footer>
+</div>
+
+<script>
+  /* NAVEGACIÓN ENTRE PESTAÑAS */
+  function switchTab(tabId) {
+    const contents = document.querySelectorAll('.tab-content');
+    const buttons = document.querySelectorAll('.tab-btn');
+
+    contents.forEach(content => content.classList.remove('active'));
+    buttons.forEach(btn => btn.classList.remove('active'));
+
+    document.getElementById(tabId).classList.add('active');
+    
+    // Activar el botón correspondiente
+    event.currentTarget.classList.add('active');
+  }
+
+  /* MOSTRAR / OCULTAR SOLUCIÓN */
+  function toggleSolucion(id) {
+    const box = document.getElementById(id);
+    const btn = box.previousElementSibling;
+
+    if (box.style.display === "block") {
+      box.style.display = "none";
+      btn.textContent = "Mostrar solución";
+    } else {
+      box.style.display = "block";
+      btn.textContent = "Ocultar solución";
+    }
+  }
+
+  /* PANTALLA COMPLETA (FULLSCREEN API) */
+  function toggleFullscreen() {
+    const elem = document.getElementById('pizarra');
+
+    if (!document.fullscreenElement && !document.mozFullScreenElement &&
+        !document.webkitFullscreenElement && !document.msFullscreenElement) {
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+      } else if (elem.msRequestFullscreen) {
+        elem.msRequestFullscreen();
+      } else if (elem.mozRequestFullScreen) {
+        elem.mozRequestFullScreen();
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  }
+</script>
+
+</body>
+</html>

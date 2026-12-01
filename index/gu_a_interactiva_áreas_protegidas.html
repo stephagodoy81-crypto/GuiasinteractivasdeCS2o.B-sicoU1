@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizarra Digital Interactiva - Áreas Protegidas | Colegio Montano</title>
+    <!-- Tailwind CSS para diseño fluido y adaptable -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconografía -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Tipografía institucional */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        /* Variables de color institucional Colegio Montano */
+        :root {
+            --azul-principal: #1269A8;
+            --amarillo-brillante: #F7D615;
+            --verde-grisaceo: #54887D;
+            --azul-claro: #88B5C7;
+            --verde-oliva: #A6B046;
+            --blanco-suave: #F2F5E9;
+        }
+
+        /* Estilo marco pizarra */
+        .pizarra-frame {
+            background-color: #1269A8;
+            border: 8px solid #F7D615;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+        }
+
+        .pizarra-canvas {
+            background-color: #F2F5E9;
+            border-radius: 8px;
+        }
+
+        /* Pestaña activa e inactiva */
+        .tab-btn {
+            transition: all 0.25s ease;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background-color: #F7D615;
+            color: #1269A8;
+            border-bottom: 4px solid #1269A8;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        /* Tarjetas de ejercicios */
+        .card-custom {
+            background-color: #ffffff;
+            border-left: 5px solid #1269A8;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+
+        .card-solucion {
+            background-color: #e6f0f5;
+            border: 1px dashed #88B5C7;
+        }
+
+        /* Badges de Nivel */
+        .badge-basico { background-color: #A6B046; color: white; }
+        .badge-intermedio { background-color: #54887D; color: white; }
+        .badge-avanzado { background-color: #1269A8; color: white; }
+
+        /* Transiciones de acordeón */
+        .solucion-container {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="p-2 md:p-6 min-h-screen flex flex-col justify-center items-center">
+
+    <!-- CONTENEDOR PRINCIPAL: MARCO DE PIZARRA DIGITAL -->
+    <div id="pizarraFrame" class="pizarra-frame w-full max-w-6xl p-3 md:p-5 flex flex-col min-h-[90vh]">
+        
+        <!-- ENCABEZADO DE LA PIZARRA INSTITUCIONAL -->
+        <header class="flex flex-wrap justify-between items-center bg-[#1269A8] text-white p-3 md:p-4 rounded-t-lg border-b-2 border-[#F7D615] gap-3">
+            <div class="flex items-center space-x-3">
+                <!-- Logo Institucional Colegio Montano -->
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" 
+                     alt="Logo Colegio Montano" 
+                     class="h-12 w-auto bg-white p-1 rounded-md shadow-md"
+                     onerror="this.src='https://placehold.co/120x50/ffffff/1269A8?text=Montano'">
+                <div>
+                    <h1 class="font-bold text-lg md:text-2xl tracking-wide leading-tight">COLEGIO MONTANO</h1>
+                    <p class="text-xs md:text-sm text-[#F7D615] font-medium">Guía Interactiva | Ciencias Naturales - 2do Básico</p>
+                </div>
+            </div>
+
+            <!-- Datos Docente y Botón Pantalla Completa -->
+            <div class="flex items-center space-x-3 ml-auto">
+                <div class="hidden sm:block text-right border-r border-[#88B5C7] pr-3">
+                    <span class="block text-xs text-gray-200">Docente:</span>
+                    <span class="text-sm font-semibold text-[#F7D615]">Stephany Godoy</span>
+                </div>
+                
+                <!-- Botón de Pantalla Completa (Fullscreen API) -->
+                <button onclick="toggleFullscreen()" class="bg-[#F7D615] text-[#1269A8] hover:bg-yellow-400 font-bold px-3 py-2 rounded-lg text-xs md:text-sm flex items-center space-x-2 shadow-md transition-all active:scale-95 cursor-pointer">
+                    <i id="fsIcon" class="fas fa-expand"></i>
+                    <span id="fsText" class="hidden md:inline">Pantalla Completa</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN DE PESTAÑAS HORIZONTALES -->
+        <nav class="flex flex-wrap bg-[#0e5284] px-2 pt-2 gap-1 border-b border-[#F7D615] overflow-x-auto">
+            <button onclick="switchTab('teoria')" id="tab-teoria" class="tab-btn active px-4 py-2 text-xs md:text-sm rounded-t-lg flex items-center gap-2">
+                <i class="fas fa-book-open"></i> 1. Teoría
+            </button>
+            <button onclick="switchTab('ejemplos')" id="tab-ejemplos" class="tab-btn text-white px-4 py-2 text-xs md:text-sm rounded-t-lg flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> 2. Ejemplos (15)
+            </button>
+            <button onclick="switchTab('ejercicios')" id="tab-ejercicios" class="tab-btn text-white px-4 py-2 text-xs md:text-sm rounded-t-lg flex items-center gap-2">
+                <i class="fas fa-pencil-alt"></i> 3. Ejercicios (15)
+            </button>
+            <button onclick="switchTab('reflexion')" id="tab-reflexion" class="tab-btn text-white px-4 py-2 text-xs md:text-sm rounded-t-lg flex items-center gap-2">
+                <i class="fas fa-[#F7D615] fa-brain"></i> 4. Reflexión Crítica
+            </button>
+            <button onclick="switchTab('evaluacion')" id="tab-evaluacion" class="tab-btn text-white px-4 py-2 text-xs md:text-sm rounded-t-lg flex items-center gap-2">
+                <i class="fas fa-check-circle"></i> 5. Evaluación Formativa
+            </button>
+        </nav>
+
+        <!-- LIENZO INTERACTIVO DE TRABAJO (CONTENIDO) -->
+        <main class="pizarra-canvas flex-grow p-4 md:p-6 overflow-y-auto max-h-[72vh] text-gray-800">
+
+            <!-- SECCIÓN 1: TEORÍA -->
+            <section id="sec-teoria" class="space-y-6">
+                <div class="border-b-2 border-[#1269A8] pb-2 flex justify-between items-center">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#1269A8] flex items-center gap-2">
+                        <i class="fas fa-layer-group"></i> Tema: Áreas Protegidas y el SIGAP en Guatemala
+                    </h2>
+                    <span class="bg-[#A6B046] text-white text-xs px-3 py-1 rounded-full font-semibold">Segundo Básico</span>
+                </div>
+
+                <!-- Tarjeta Introductoria -->
+                <div class="bg-white p-4 md:p-5 rounded-lg border-l-4 border-[#1269A8] shadow-sm space-y-3">
+                    <h3 class="text-lg font-bold text-[#54887D]">1. Concepto General de Área Protegida</h3>
+                    <p class="leading-relaxed text-sm md:text-base">
+                        Un <strong>área</strong> (del latín <em>area</em>) es un espacio delimitado física o simbólicamente. El término <strong>protegido</strong> alude al resguardo o amparo. En este marco, las <strong>áreas protegidas</strong> son sectores terrestres o acuáticos especiales declarados por ley para cuidar su biodiversidad, hábitats y valores culturales, minimizando el impacto ambiental de las actividades humanas.
+                    </p>
+                </div>
+
+                <!-- Tipos de Áreas Protegidas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="text-[#1269A8] text-2xl mb-2"><i class="fas fa-mountain-sun"></i></div>
+                        <h4 class="font-bold text-[#1269A8] mb-1">Paisajes Protegidos</h4>
+                        <p class="text-xs md:text-sm text-gray-650">Zonas conservadas por su valor estético y cultural. Pueden ser terrestres o marinos y contar con intervención humana armónica.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="text-[#54887D] text-2xl mb-2"><i class="fas fa-leaf"></i></div>
+                        <h4 class="font-bold text-[#54887D] mb-1">Reservas Ecológicas</h4>
+                        <p class="text-xs md:text-sm text-gray-650">Áreas enfocadas en la preservación estricta de flora, fauna o recursos geológicos amenazados.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="text-[#A6B046] text-2xl mb-2"><i class="fas fa-tree"></i></div>
+                        <h4 class="font-bold text-[#A6B046] mb-1">Parques Nacionales</h4>
+                        <p class="text-xs md:text-sm text-gray-650">Espacios con estatus jurídico especial donde ecosistemas completos permanecen inalterados por la actividad humana masiva.</p>
+                    </div>
+                </div>
+
+                <!-- Áreas Protegidas de Guatemala y Ley 4-89 -->
+                <div class="bg-white p-5 rounded-lg border-l-4 border-[#F7D615] shadow-sm space-y-3">
+                    <h3 class="text-lg font-bold text-[#1269A8]">2. Marco Legal en Guatemala: Decreto 4-89 y SIGAP</h3>
+                    <p class="text-sm md:text-base leading-relaxed">
+                        En Guatemala, la diversidad biológica y biocultural está resguardada bajo la <strong>Ley de Áreas Protegidas (Decreto 4-89)</strong> promulgada el 7 de febrero de 1989. Esta norma dio origen al <strong>SIGAP</strong> (Sistema Guatemalteco de Áreas Protegidas).
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                        <div class="bg-[#F2F5E9] p-3 rounded border border-[#88B5C7]">
+                            <h5 class="font-bold text-xs text-[#1269A8] uppercase"><i class="fas fa-balance-scale"></i> Principios Rectores</h5>
+                            <ul class="list-disc list-inside text-xs mt-1 space-y-1">
+                                <li><strong>Interés Nacional:</strong> Patrimonio de todos los guatemaltecos.</li>
+                                <li><strong>Creación del SIGAP:</strong> Sinergia institucional y de recursos.</li>
+                                <li><strong>Educación Ambiental:</strong> Concientización en comunidades.</li>
+                                <li><strong>Coordinación:</strong> Trabajo conjunto Estado-Comunidad.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-[#F2F5E9] p-3 rounded border border-[#88B5C7]">
+                            <h5 class="font-bold text-xs text-[#1269A8] uppercase"><i class="fas fa-building-columns"></i> ¿Qué es el CONAP?</h5>
+                            <p class="text-xs mt-1">
+                                El <strong>Consejo Nacional de Áreas Protegidas (CONAP)</strong> es el órgano máximo de dirección del SIGAP. Encargado de publicar listas de especies en peligro de extinción, fijar vedas de caza/pesca y administrar el patrimonio natural del país.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clasificación Oficial SIGAP -->
+                <div class="bg-white p-4 rounded-lg border border-gray-200">
+                    <h4 class="font-bold text-[#54887D] mb-2"><i class="fas fa-tags"></i> Categorías de Manejo en Guatemala:</h4>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Parques Nacionales</span>
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Biotopos Protegidos</span>
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Reservas de la Biosfera</span>
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Refugios de Vida Silvestre</span>
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Monumentos Naturales y Culturales</span>
+                        <span class="bg-[#88B5C7]/30 text-[#1269A8] font-semibold px-2.5 py-1 rounded">Reservas Naturales Privadas</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: EJEMPLOS RESUELTOS (15 EJEMPLOS) -->
+            <section id="sec-ejemplos" class="hidden space-y-6">
+                <div class="border-b-2 border-[#1269A8] pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#1269A8]">
+                        <i class="fas fa-lightbulb"></i> Ejemplos Resueltos y Clasificados (15 Casos de Estudio)
+                    </h2>
+                    <p class="text-xs text-gray-600">Revisa minuciosamente los análisis resueltos por cada nivel de complejidad.</p>
+                </div>
+
+                <!-- NIVEL BÁSICO (5 Ejemplos) -->
+                <div class="space-y-3">
+                    <span class="badge-basico px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-block">Nivel Básico (5 Ejemplos)</span>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="card-custom p-3">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 1: Etimología del Concepto</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Explica el origen conceptual de la palabra "Área Protegida".</p>
+                            <p class="text-xs text-[#54887D] font-medium mt-1"><strong>Resolución:</strong> Proviene del latín <em>area</em> (espacio delimitado) y <em>protegido</em> (resguardado). En conjunto designa un espacio delimitado sometido a protección legal.</p>
+                        </div>
+                        <div class="card-custom p-3">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 2: Identificación de Siglas</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Qué significan las siglas SIGAP y CONAP en Guatemala?</p>
+                            <p class="text-xs text-[#54887D] font-medium mt-1"><strong>Resolución:</strong> SIGAP = Sistema Guatemalteco de Áreas Protegidas. CONAP = Consejo Nacional de Áreas Protegidas.</p>
+                        </div>
+                        <div class="card-custom p-3">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 3: Fecha de la Ley 4-89</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿En qué año se promulgó la Ley de Áreas Protegidas en Guatemala?</p>
+                            <p class="text-xs text-[#54887D] font-medium mt-1"><strong>Resolución:</strong> Fue emitida mediante el Decreto 4-89 el 7 de febrero de 1989.</p>
+                        </div>
+                        <div class="card-custom p-3">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 4: Ejemplos de Parques Nacionales de Guatemala</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Menciona dos Parques Nacionales en el departamento de Petén.</p>
+                            <p class="text-xs text-[#54887D] font-medium mt-1"><strong>Resolución:</strong> Parque Nacional Tikal y Parque Nacional Laguna del Tigre (también Sierra del Lacandón o Yaxhá-Nakum-Naranjo).</p>
+                        </div>
+                        <div class="card-custom p-3 col-span-1 md:col-span-2">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 5: Paisajes Protegidos</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Por qué un Paisaje Protegido puede tener intervención humana?</p>
+                            <p class="text-xs text-[#54887D] font-medium mt-1"><strong>Resolución:</strong> Porque su valor radica en la interacción armónica entre el ser humano y la naturaleza a lo largo del tiempo, creando valores estéticos o culturales únicos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NIVEL INTERMEDIO (5 Ejemplos) -->
+                <div class="space-y-3">
+                    <span class="badge-intermedio px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-block">Nivel Intermedio (5 Ejemplos)</span>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="card-custom p-3 border-l-[#54887D]">
+                            <h4 class="font-bold text-sm text-[#54887D]">Ejemplo 6: Diferencia entre Parque Nacional y Reserva Ecológica</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Compara el enfoque de un Parque Nacional frente a una Reserva Ecológica.</p>
+                            <p class="text-xs text-[#1269A8] font-medium mt-1"><strong>Resolución:</strong> El Parque Nacional preserva ecosistemas completos de gran belleza para investigación y turismo sostenible; la Reserva Ecológica se centra en proteger especies o formaciones geológicas específicas en riesgo.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#54887D]">
+                            <h4 class="font-bold text-sm text-[#54887D]">Ejemplo 7: Monumentos Naturales y Culturales</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Caracterice el Monumento Natural Abaj Takalik en Retalhuleu.</p>
+                            <p class="text-xs text-[#1269A8] font-medium mt-1"><strong>Resolución:</strong> Protege vestigios arqueológicos olmecas y mayas junto a su entorno vegetal, combinando riqueza cultural y conservación de hábitats autóctonos.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#54887D]">
+                            <h4 class="font-bold text-sm text-[#54887D]">Ejemplo 8: Principio de Educación Ambiental</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Por qué la educación ambiental es un principio rector en el Decreto 4-89?</p>
+                            <p class="text-xs text-[#1269A8] font-medium mt-1"><strong>Resolución:</strong> Porque las leyes no bastan; se requiere que las comunidades comprendan e integren el valor de la naturaleza para garantizar la protección activa e ininterrumpida.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#54887D]">
+                            <h4 class="font-bold text-sm text-[#54887D]">Ejemplo 9: Funciones Normativas del CONAP</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Mencione dos atribuciones específicas del CONAP además de administrar el SIGAP.</p>
+                            <p class="text-xs text-[#1269A8] font-medium mt-1"><strong>Resolución:</strong> 1) Emitir periódicamente los listados de especies amenazadas y endémicas. 2) Regular vedas de caza y pesca y autorizar estudios en áreas protegidas.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#54887D] col-span-1 md:col-span-2">
+                            <h4 class="font-bold text-sm text-[#54887D]">Ejemplo 10: Clasificación Geográfica en Guatemala</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Asocie las áreas protegidas: Laguna de Ayarza, Grutas de Lanquín y Los Aposentos con sus departamentos.</p>
+                            <p class="text-xs text-[#1269A8] font-medium mt-1"><strong>Resolución:</strong> Laguna de Ayarza -> Santa Rosa; Grutas de Lanquín -> Alta Verapaz; Los Aposentos -> Chimaltenango.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NIVEL AVANZADO (5 Ejemplos) -->
+                <div class="space-y-3">
+                    <span class="badge-avanzado px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-block">Nivel Avanzado (5 Ejemplos)</span>
+                    
+                    <div class="space-y-3">
+                        <div class="card-custom p-3 border-l-[#F7D615]">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 11: Evaluación de Especies Exóticas e Invasoras</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Analiza por qué la prohibición de introducir especies exóticas es vital en la Ley 4-89.</p>
+                            <p class="text-xs text-gray-600 mt-1"><strong>Resolución:</strong> Las especies introducidas pueden convertirse en invasoras, desplazando la flora/fauna autóctona o endémica, alterando las cadenas tróficas y provocando extinciones locales indeseadas en ecosistemas frágiles.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#F7D615]">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 12: Estatus Biocultural y Patrimonio Mundial</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Por qué el Parque Nacional Tikal posee la condición de Patrimonio Mixto (Cultural y Natural) de la Humanidad?</p>
+                            <p class="text-xs text-gray-600 mt-1"><strong>Resolución:</strong> Combina monumentos de la civilización maya de valor excepcional mundial con una selva tropical de biodiversidad altísima resguardada en la Reserva de la Biosfera Maya.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#F7D615]">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 13: Sinergia Jurídica del SIGAP</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Cómo opera el principio de Coordinación entre el Estado, municipalidades y reservas privadas?</p>
+                            <p class="text-xs text-gray-600 mt-1"><strong>Resolución:</strong> Integra fondos públicos, gestión comunitaria y terrenos particulares bajo una misma normativa central (CONAP), garantizando corredores biológicos continuos sin fragmentar la gobernanza.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#F7D615]">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 14: Regulación de Colecciones Privadas y Zoos</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> ¿Por qué las entidades privadas (zoológicos, colecciones particulares) deben someterse al CONAP?</p>
+                            <p class="text-xs text-gray-600 mt-1"><strong>Resolución:</strong> Para evitar el tráfico ilegal de fauna silvestre, certificar la procedencia legal de especímenes y asegurar estándares mínimos de bienestar animal y conservación genética.</p>
+                        </div>
+                        <div class="card-custom p-3 border-l-[#F7D615]">
+                            <h4 class="font-bold text-sm text-[#1269A8]">Ejemplo 15: Conflictos de Interés Sostenible vs Explotación</h4>
+                            <p class="text-xs text-gray-700 mt-1"><strong>Pregunta:</strong> Resuelve el dilema legal cuando se solicita explotar minerales en una Reserva de Uso Múltiple.</p>
+                            <p class="text-xs text-gray-600 mt-1"><strong>Resolución:</strong> El principio de Interés Nacional prevalece. El CONAP realiza un estudio técnico; si la actividad degrada sustancialmente el patrimonio biológico irremplazable, la solicitud es rechazada en amparo al Decreto 4-89.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: EJERCICIOS PRÁCTICOS (15 EJERCICIOS CON SOLUCIONES OCULTAS) -->
+            <section id="sec-ejercicios" class="hidden space-y-6">
+                <div class="border-b-2 border-[#1269A8] pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#1269A8]">
+                        <i class="fas fa-pencil-alt"></i> Ejercicios Prácticos para Resolver en Clase
+                    </h2>
+                    <p class="text-xs text-gray-600">Intenta resolver cada problema antes de presionar el botón de comprobación.</p>
+                </div>
+
+                <!-- BLOQUE BÁSICO -->
+                <div class="space-y-4">
+                    <h3 class="badge-basico px-3 py-1 rounded-full text-xs font-bold uppercase inline-block">Nivel Básico (5 Ejercicios)</h3>
+                    
+                    <!-- Ejercicio 1 -->
+                    <div class="card-custom p-4 space-y-2">
+                        <p class="text-sm font-semibold text-gray-800">1. Identifica el nombre de la institución máxima que coordina las áreas protegidas en Guatemala.</p>
+                        <button onclick="toggleSolucion('ej-b1')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-b1" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> El órgano máximo de dirección y coordinación del SIGAP con personalidad jurídica es el <strong>CONAP</strong> (Consejo Nacional de Áreas Protegidas).
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 2 -->
+                    <div class="card-custom p-4 space-y-2">
+                        <p class="text-sm font-semibold text-gray-800">2. Señala qué prohibición común existe en un área protegida para evitar incendios forestales.</p>
+                        <button onclick="toggleSolucion('ej-b2')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-b2" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Prohibición de encender fogatas o realizar quemas no autorizadas dentro de la zona delimitada.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 3 -->
+                    <div class="card-custom p-4 space-y-2">
+                        <p class="text-sm font-semibold text-gray-800">3. ¿En qué departamento se ubica el Parque Nacional Naciones Unidas?</p>
+                        <button onclick="toggleSolucion('ej-b3')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-b3" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Se encuentra ubicado en el departamento de <strong>Guatemala</strong> (entre Amatitlán y Villa Nueva).
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 4 -->
+                    <div class="card-custom p-4 space-y-2">
+                        <p class="text-sm font-semibold text-gray-800">4. Completa la frase: Las áreas protegidas buscan minimizar el impacto de la actividad ________ sobre la naturaleza.</p>
+                        <button onclick="toggleSolucion('ej-b4')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-b4" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Palabra faltante: <strong>humana</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 5 -->
+                    <div class="card-custom p-4 space-y-2">
+                        <p class="text-sm font-semibold text-gray-800">5. ¿Cuál es el número de Decreto de la Ley de Áreas Protegidas en Guatemala?</p>
+                        <button onclick="toggleSolucion('ej-b5')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-b5" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Decreto Número <strong>4-89</strong> del Congreso de la República de Guatemala.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE INTERMEDIO -->
+                <div class="space-y-4 pt-4">
+                    <h3 class="badge-intermedio px-3 py-1 rounded-full text-xs font-bold uppercase inline-block">Nivel Intermedio (5 Ejercicios)</h3>
+                    
+                    <!-- Ejercicio 6 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#54887D]">
+                        <p class="text-sm font-semibold text-gray-800">6. Clasifica las siguientes áreas en su respectiva categoría: Laguna del Pino, Sabana del Sos y Sierra del Lacandón.</p>
+                        <button onclick="toggleSolucion('ej-i1')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-i1" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong><br>
+                            - Laguna del Pino: Parque Nacional.<br>
+                            - Sabana del Sos: Área protegida / Biotopo (Petén).<br>
+                            - Sierra del Lacandón: Parque Nacional.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 7 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#54887D]">
+                        <p class="text-sm font-semibold text-gray-800">7. Explica cómo se relacionan el principio de "Interés Nacional" y la prohibición de tala en un biotopo.</p>
+                        <button onclick="toggleSolucion('ej-i2')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-i2" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Al ser de interés nacional, el bien colectivo y la conservación de recursos para futuras generaciones prevalece sobre el beneficio económico individual que otorgaría talar madera en la zona.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 8 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#54887D]">
+                        <p class="text-sm font-semibold text-gray-800">8. ¿Qué diferencia existe entre un Parque Marino y un Refugio de Vida Silvestre?</p>
+                        <button onclick="toggleSolucion('ej-i3')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-i3" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> El Parque Marino protege principalmente ecosistemas pelágicos o arrecifales en el océano/costas. El Refugio de Vida Silvestre está destinado a garantizar la reproducción o supervivencia de especies específicas vulnerables en tierra o agua.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 9 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#54887D]">
+                        <p class="text-sm font-semibold text-gray-800">9. Menciona 3 tipos de límites que el CONAP establece mediante boletines mensuales.</p>
+                        <button onclick="toggleSolucion('ej-i4')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-i4" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> 1) Lista de especies amenazadas/endémicas, 2) Períodos y zonas de veda, 3) Regulación de armas y artes permitidos para caza y pesca.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 10 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#54887D]">
+                        <p class="text-sm font-semibold text-gray-800">10. ¿Qué se entiende por "Reserva Natural Privada" en la legislación guatemalteca?</p>
+                        <button onclick="toggleSolucion('ej-i5')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-i5" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Es una finca o terreno de propiedad privada cuyo dueño destina voluntariamente a la conservación ecológica, obteniendo respaldo y registro oficial dentro del SIGAP.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE AVANZADO -->
+                <div class="space-y-4 pt-4">
+                    <h3 class="badge-avanzado px-3 py-1 rounded-full text-xs font-bold uppercase inline-block">Nivel Avanzado (5 Ejercicios)</h3>
+                    
+                    <!-- Ejercicio 11 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#F7D615]">
+                        <p class="text-sm font-semibold text-gray-800">11. Caso de Estudio: Una empresa desea construir un complejo hotelero en la orilla del Lago de Güija. ¿Qué procedimiento dicta la Ley 4-89?</p>
+                        <button onclick="toggleSolucion('ej-a1')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-a1" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> 1) Se requiere un Evaluación de Impacto Ambiental (EIA). 2) Se debe presentar el proyecto ante el CONAP. 3) Si vulnera la conservación del cuerpo de agua protegida o la fauna endémica, la autorización será negada legalmente.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 12 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#F7D615]">
+                        <p class="text-sm font-semibold text-gray-800">12. Evalúa cómo influye el aislamiento geográfico de la Laguna Yolnabaj (Huehuetenango) en la protección de su ecosistema.</p>
+                        <button onclick="toggleSolucion('ej-a2')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-a2" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> El acceso restringido frena el turismo masivo y la contaminación, sirviendo como barrera natural que refuerza el estatus de conservación legal asignado por el SIGAP.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 13 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#F7D615]">
+                        <p class="text-sm font-semibold text-gray-800">13. Analiza la paradoja histórica del Parque Nacional Santa Teresa (Uruguay) mencionada en la lectura.</p>
+                        <button onclick="toggleSolucion('ej-a3')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-a3" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> Se llama "Parque Nacional" históricamente, pero técnicamente responde al estándar de Paisaje Protegido porque fue bautizado antes de la unificación de clasificaciones internacionales vigentes.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 14 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#F7D615]">
+                        <p class="text-sm font-semibold text-gray-800">14. Un grupo de científicos descubre una nueva especie de orquídea en la Cumbre Alta (Izabal/Zacapa). Explica el flujo normativo para su investigación.</p>
+                        <button onclick="toggleSolucion('ej-a4')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-a4" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> 1) Deben solicitar permiso de colecta científica al CONAP. 2) Registrar la especie en el catálogo biológico nacional. 3) Queda prohibida la venta de ejemplares sin licencia oficial CITES/CONAP.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 15 -->
+                    <div class="card-custom p-4 space-y-2 border-l-[#F7D615]">
+                        <p class="text-sm font-semibold text-gray-800">15. Diseña una propuesta de 3 pasos para fortalecer la educación ambiental en una comunidad colindante con el Parque Nacional El Baúl en Quetzaltenango.</p>
+                        <button onclick="toggleSolucion('ej-a5')" class="bg-[#1269A8] hover:bg-[#0e5284] text-white text-xs px-3 py-1.5 rounded transition">
+                            <i class="fas fa-eye"></i> Mostrar solución
+                        </button>
+                        <div id="ej-a5" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Paso a Paso:</strong> 1) Talleres escolares sobre el ecosistema local del cerro El Baúl. 2) Jornadas comunitarias de reforestación con apoyo del CONAP. 3) Creación de guías turísticos locales enfocados en la conservación del parque.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: PREGUNTAS DE REFLEXIÓN CRÍTICA -->
+            <section id="sec-reflexion" class="hidden space-y-5">
+                <div class="border-b-2 border-[#1269A8] pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-[#1269A8] flex items-center gap-2">
+                        <i class="fas fa-brain text-[#F7D615]"></i> Cuestionamientos para Pensamiento Crítico
+                    </h2>
+                    <p class="text-xs text-gray-600">Discute estos debates con tus compañeros o redacta una respuesta argumentada.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-lg border-t-4 border-[#1269A8] shadow-sm space-y-2">
+                        <span class="text-xs font-bold text-[#1269A8] uppercase">Debate 1</span>
+                        <h4 class="font-bold text-gray-800 text-sm">¿Desarrollo Económico vs. Conservación Estricta?</h4>
+                        <p class="text-xs text-gray-650 leading-relaxed">
+                            Muchas comunidades rurales habitan dentro de reservas protegidas y requieren extraer madera o cultivar para subsistir. ¿Cómo equilibra la ley guatemalteca el derecho al desarrollo humano con el principio de conservación biológica irremplazable?
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border-t-4 border-[#54887D] shadow-sm space-y-2">
+                        <span class="text-xs font-bold text-[#54887D] uppercase">Debate 2</span>
+                        <h4 class="font-bold text-gray-800 text-sm">El Valor Incalculable del Patrimonio Natural</h4>
+                        <p class="text-xs text-gray-650 leading-relaxed">
+                            El texto menciona que los bienes naturales son "irreemplazables". ¿Es posible ponerle un valor monetario o económico a especies que solo existen en Guatemala (endémicas)? Justifica tu postura.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border-t-4 border-[#A6B046] shadow-sm space-y-2">
+                        <span class="text-xs font-bold text-[#A6B046] uppercase">Debate 3</span>
+                        <h4 class="font-bold text-gray-800 text-sm">Rol de las Redes Sociales y el Turismo Masivo</h4>
+                        <p class="text-xs text-gray-650 leading-relaxed">
+                            Lugaress como las Grutas de Lanquín o Laguna Yolnabaj se han popularizado rápidamente. ¿De qué manera la divulgación masiva en redes beneficia o perjudica la integridad de un área protegida?
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border-t-4 border-[#F7D615] shadow-sm space-y-2">
+                        <span class="text-xs font-bold text-[#1269A8] uppercase">Debate 4</span>
+                        <h4 class="font-bold text-gray-800 text-sm">¿Es la Educación Ambiental la Solución Definitiva?</h4>
+                        <p class="text-xs text-gray-650 leading-relaxed">
+                            El Decreto 4-89 establece la educación ambiental como pilar. ¿Crees que educar a la población es más efectivo que aplicar sanciones y multas económicas severas? Argumenta con ejemplos de la vida cotidiana.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: EVALUACIÓN FORMATIVA CON SOLUCIONES OCULTAS -->
+            <section id="sec-evaluacion" class="hidden space-y-6">
+                <div class="border-b-2 border-[#1269A8] pb-2 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-[#1269A8]">
+                            <i class="fas fa-check-circle"></i> Evaluación Formativa de Comprobación
+                        </h2>
+                        <p class="text-xs text-gray-600">Comprueba tu nivel de dominio del contenido sobre Áreas Protegidas y Ley 4-89.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Pregunta 1 -->
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#1269A8] text-white text-[10px] font-bold px-2 py-0.5 rounded">ITEM 1 - SELECCIÓN / CONCEPTO</span>
+                        <p class="text-sm font-semibold text-gray-800">¿Cuál es el objetivo principal del Sistema Guatemalteco de Áreas Protegidas (SIGAP)?</p>
+                        <div class="text-xs text-gray-600 space-y-1 pl-2">
+                            <p>A) Promover el desarrollo inmobiliario en costas y bosques.</p>
+                            <p>B) Lograr la preservación, mejoramiento y rehabilitación de los recursos biológicos y arqueológicos del país.</p>
+                            <p>C) Permitir la libre caza de especies endémicas sin restricciones.</p>
+                        </div>
+                        <button onclick="toggleSolucion('ev-1')" class="bg-[#54887D] hover:bg-[#3e685f] text-white text-xs px-3 py-1.5 rounded transition mt-2">
+                            <i class="fas fa-lock"></i> Ver Respuesta Correcta
+                        </button>
+                        <div id="ev-1" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Correcta: B</strong>. La creación del SIGAP según el Decreto 4-89 busca integrar recursos para preservar, rehabilitar y mejorar los bienes biológicos y culturales de la nación.
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 2 -->
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#1269A8] text-white text-[10px] font-bold px-2 py-0.5 rounded">ITEM 2 - ANÁLISIS JURÍDICO</span>
+                        <p class="text-sm font-semibold text-gray-800">¿Qué entidad estatal se encarga de publicar las listas de especies amenazadas de extinción en Guatemala?</p>
+                        <button onclick="toggleSolucion('ev-2')" class="bg-[#54887D] hover:bg-[#3e685f] text-white text-xs px-3 py-1.5 rounded transition mt-2">
+                            <i class="fas fa-lock"></i> Ver Respuesta Correcta
+                        </button>
+                        <div id="ev-2" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Correcta: CONAP</strong> (Consejo Nacional de Áreas Protegidas). Emite mensualmente o en períodos regulares la lista roja de flora y fauna en peligro.
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 3 -->
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#1269A8] text-white text-[10px] font-bold px-2 py-0.5 rounded">ITEM 3 - ASOCIACIÓN GEOGRÁFICA</span>
+                        <p class="text-sm font-semibold text-gray-800">Relaciona el área protegida con su departamento correspondiente:</p>
+                        <p class="text-xs text-gray-600">1. Grutas de Lanquín | 2. Abaj Takalik | 3. Laguna de Güija</p>
+                        <button onclick="toggleSolucion('ev-3')" class="bg-[#54887D] hover:bg-[#3e685f] text-white text-xs px-3 py-1.5 rounded transition mt-2">
+                            <i class="fas fa-lock"></i> Ver Respuesta Correcta
+                        </button>
+                        <div id="ev-3" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Correcta:</strong><br>
+                            1. Grutas de Lanquín -> Alta Verapaz<br>
+                            2. Abaj Takalik -> Retalhuleu<br>
+                            3. Laguna de Güija -> Jutiapa
+                        </div>
+                    </div>
+
+                    <!-- Pregunta 4 -->
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#1269A8] text-white text-[10px] font-bold px-2 py-0.5 rounded">ITEM 4 - APLICACIÓN PRÁCTICA</span>
+                        <p class="text-sm font-semibold text-gray-800">Si una persona es capturada sustrayendo orquídeas silvestres endémicas en un Biotopo Protegido, ¿qué principio de la Ley 4-89 está violando y ante qué autoridad responde?</p>
+                        <button onclick="toggleSolucion('ev-4')" class="bg-[#54887D] hover:bg-[#3e685f] text-white text-xs px-3 py-1.5 rounded transition mt-2">
+                            <i class="fas fa-lock"></i> Ver Respuesta Correcta
+                        </button>
+                        <div id="ev-4" class="hidden card-solucion p-3 rounded text-xs text-gray-700 mt-2">
+                            <strong>Respuesta Correcta:</strong> Viola el principio de <strong>Interés Nacional y Conservación del Patrimonio Genético</strong>. Responde legalmente ante el <strong>CONAP</strong> y las autoridades judiciales por tráfico e infracción a la Ley de Áreas Protegidas (Decreto 4-89).
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- PIE DE PAGINA PIZARRA DIGITAL -->
+        <footer class="bg-[#1269A8] text-white text-center py-2 px-4 rounded-b-lg border-t border-[#F7D615] text-xs flex justify-between items-center">
+            <span>&copy; Colegio Montano - Excelencia Educativa</span>
+            <span class="text-[#F7D615] font-semibold">Ciencias Naturales - 2do Básico</span>
+        </footer>
+    </div>
+
+    <!-- SCRIPTS INTERACTIVOS JS -->
+    <script>
+        // Función para cambiar de pestañas en la pizarra
+        function switchTab(tabId) {
+            // Secciones a ocultar
+            const sections = ['teoria', 'ejemplos', 'ejercicios', 'reflexion', 'evaluacion'];
+            sections.forEach(sec => {
+                const el = document.getElementById('sec-' + sec);
+                const tab = document.getElementById('tab-' + sec);
+                if (el) el.classList.add('hidden');
+                if (tab) {
+                    tab.classList.remove('active');
+                    tab.classList.add('text-white');
+                }
+            });
+
+            // Mostrar sección activa
+            const activeSection = document.getElementById('sec-' + tabId);
+            const activeTab = document.getElementById('tab-' + tabId);
+            
+            if (activeSection) activeSection.classList.remove('hidden');
+            if (activeTab) {
+                activeTab.classList.add('active');
+                activeTab.classList.remove('text-white');
+            }
+        }
+
+        // Función interactiva para Mostrar/Ocultar Soluciones
+        function toggleSolucion(id) {
+            const container = document.getElementById(id);
+            if (!container) return;
+
+            if (container.classList.contains('hidden')) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        // Función Fullscreen API para la Pizarra Digital
+        function toggleFullscreen() {
+            const elem = document.getElementById('pizarraFrame');
+            const fsIcon = document.getElementById('fsIcon');
+            const fsText = document.getElementById('fsText');
+
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { /* Safari */
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { /* IE11 */
+                    elem.msRequestFullscreen();
+                }
+                if (fsIcon) fsIcon.className = "fas fa-compress";
+                if (fsText) fsText.textContent = "Salir de Pantalla Completa";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                if (fsIcon) fsIcon.className = "fas fa-expand";
+                if (fsText) fsText.textContent = "Pantalla Completa";
+            }
+        }
+    </script>
+</body>
+</html>

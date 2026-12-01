@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Estudio: La Investigación Documental - Colegio Montano</title>
+    <style>
+        :root {
+            --azul-principal: #1269A8;
+            --amarillo-brillante: #F7D615;
+            --verde-grisaceo: #54887D;
+            --azul-claro: #88B5C7;
+            --verde-oliva: #A6B046;
+            --blanco-suave: #F2F5E9;
+            --texto-oscuro: #2C3E50;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #E8ECEF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Contenedor Principal de la Pizarra Digital */
+        .pizarra-container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: var(--blanco-suave);
+            border: 6px solid var(--amarillo-brillante);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Encabezado Institucional */
+        .pizarra-header {
+            background-color: var(--azul-principal);
+            color: var(--blanco);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--verde-grisaceo);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-montano {
+            height: 48px;
+            background: white;
+            padding: 3px;
+            border-radius: 6px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--blanco);
+        }
+
+        .header-titles h2 {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--amarillo-brillante);
+        }
+
+        .fullscreen-btn {
+            background-color: var(--amarillo-brillante);
+            color: var(--azul-principal);
+            border: none;
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .fullscreen-btn:hover {
+            background-color: #e0c10d;
+            transform: scale(1.03);
+        }
+
+        /* Menú Nivel Superior (Pestañas) */
+        .nav-tabs {
+            display: flex;
+            background-color: var(--verde-grisaceo);
+            overflow-x: auto;
+            border-bottom: 2px solid var(--azul-principal);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--blanco);
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.3s;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--azul-principal);
+            color: var(--amarillo-brillante);
+            border-bottom: 4px solid var(--amarillo-brillante);
+        }
+
+        /* Lienzo de Trabajo */
+        .pizarra-body {
+            padding: 25px;
+            min-height: 500px;
+            overflow-y: auto;
+            color: var(--texto-oscuro);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sub-pestañas para Ejemplos y Ejercicios */
+        .sub-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sub-btn {
+            background-color: var(--azul-claro);
+            color: var(--texto-oscuro);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .sub-btn.active {
+            background-color: var(--verde-oliva);
+            color: var(--blanco);
+        }
+
+        /* Tarjetas de Contenido */
+        .card {
+            background-color: var(--blanco);
+            border: 2px solid var(--azul-claro);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: var(--azul-principal);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .badge-basico { background-color: var(--verde-oliva); }
+        .badge-intermedio { background-color: var(--azul-principal); }
+        .badge-avanzado { background-color: #D9534F; }
+
+        /* Estilo Solución Oculta */
+        .solution-btn {
+            background-color: var(--verde-grisaceo);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .solution-btn:hover {
+            background-color: var(--azul-principal);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #EBF3F6;
+            border-left: 4px solid var(--verde-oliva);
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* Elementos Teóricos */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .diagram-box {
+            background-color: #EBF3F6;
+            border: 2px dashed var(--azul-principal);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .diagram-box h4 {
+            color: var(--verde-grisaceo);
+            margin-bottom: 8px;
+        }
+
+        .footer-banner {
+            background-color: var(--azul-principal);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 0.8rem;
+            border-top: 2px solid var(--amarillo-brillante);
+        }
+
+        /* Adaptación Móvil */
+        @media (max-width: 600px) {
+            .pizarra-header { flex-direction: column; gap: 10px; text-align: center; }
+            .brand-container { flex-direction: column; }
+            .nav-tabs { flex-direction: column; }
+            .tab-btn { border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="pizarra-container" id="pizarra">
+    <!-- Encabezado Institucional -->
+    <header class="pizarra-header">
+        <div class="brand-container">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Colegio Montano" class="logo-montano">
+            <div class="header-titles">
+                <h1>Guía Interactiva: La Investigación Documental</h1>
+                <h2>Metodología de la Investigación • Educación Secundaria / Bachillerato</h2>
+            </div>
+        </div>
+        <button class="fullscreen-btn" onclick="toggleFullscreen()">
+            <span>⛶</span> Pantalla Completa
+        </button>
+    </header>
+
+    <!-- Pestañas de Navegación Principal -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('teoria')">1. Explicación Teórica</button>
+        <button class="tab-btn" onclick="switchTab('ejemplos')">2. Ejemplos Resueltos</button>
+        <button class="tab-btn" onclick="switchTab('ejercicios')">3. Ejercicios Prácticos</button>
+        <button class="tab-btn" onclick="switchTab('reflexion')">4. Reflexión Crítica</button>
+        <button class="tab-btn" onclick="switchTab('evaluacion')">5. Evaluación Formativa</button>
+    </nav>
+
+    <!-- Cuerpo / Lienzo de Trabajo -->
+    <main class="pizarra-body">
+        
+        <!-- SECCIÓN 1: TEORÍA COMPLETA -->
+        <section id="teoria" class="tab-content active">
+            <div class="card">
+                <h3>Conceptos Fundamentales</h3>
+                <p><strong>Investigación:</strong> Es un trabajo sistemático y creativo realizado para aumentar el caudal de conocimientos sobre un tema. Implica recopilar, organizar y analizar información para comprender o resolver un problema, respondiendo a hipótesis o conjeturas.</p>
+                <p style="margin-top: 8px;"><strong>Documental (Audiovisual/Expresivo):</strong> Expresión de la realidad que estructura sonidos e imágenes (entrevistas, textos, material de archivo). Aunque busque informar, siempre refleja la perspectiva del autor.</p>
+                <p style="margin-top: 8px;"><strong>Investigación Documental:</strong> Estrategia metodológica que obtiene y analiza información directamente de fuentes documentales (escritas, orales, audiovisuales o digitales) para generar nuevos conocimientos.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Tipos de Investigación Documental</h3>
+                    <ul>
+                        <li><strong>Informativa:</strong> Organiza y analiza la información existente de forma ordenada para exponer y explicar un suceso o tema.</li>
+                        <li><strong>Exploratoria:</strong> Examina documentos no solo para recopilar, sino para comprobar hipótesis o averiguar si un hecho ocurrió tal como se relata.</li>
+                        <li><strong>Bibliográfica:</strong> Utiliza libros, manuales y textos académicos.</li>
+                        <li><strong>Hemerográfica:</strong> Se basa en periódicos, revistas y publicaciones periódicas.</li>
+                        <li><strong>Audiovisual:</strong> Recopila programas de televisión, radio, pódcasts y videos digitales.</li>
+                        <li><strong>De Archivo:</strong> Analiza expedientes, actas, sentencias, registros parroquiales o policiales.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Características y Motivos para Realizarla</h3>
+                    <ul>
+                        <li><strong>Punto de Partida:</strong> Es indispensable para construir el marco teórico de cualquier investigación.</li>
+                        <li><strong>Proceso Riguroso:</strong> Sigue un plan sistemático que reduce la subjetividad y permite la reproducibilidad.</li>
+                        <li><strong>Lógica Cualitativa:</strong> Examina detalladamente contextos y fuentes sin basarse en inferencias estadísticas masivas.</li>
+                        <li><strong>Identificación de Vacíos:</strong> Permite descubrir qué aspectos no han sido investigados aún sobre un tema.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="diagram-box">
+                <h4>Pasos para Realizar una Investigación Documental</h4>
+                <ol>
+                    <li><strong>Establecer Objetivos:</strong> Delimitar qué se desea investigar y qué documentos se buscarán.</li>
+                    <li><strong>Diseñar la Metodología:</strong> Definir el plan de acción, criterios de búsqueda y organización.</li>
+                    <li><strong>Ejecutar la Selección y Fichaje (Experimento/Selección):</strong> Aplicar criterios de inclusión/exclusión para seleccionar las fuentes relevantes.</li>
+                    <li><strong>Análisis y Conclusiones:</strong> Evaluar los datos recolectados y sintetizar los aportes finales.</li>
+                </ol>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Ventajas de la Investigación Documental</h3>
+                    <ul>
+                        <li><strong>Velocidad y Acceso:</strong> La digitalización permite consultar grandes volúmenes de datos rápidamente.</li>
+                        <li><strong>Ahorro de Tiempo y Recursos:</strong> Evita repetir errores o investigaciones previamente resueltas.</li>
+                        <li><strong>Sencillez de Localización:</strong> Facilidad de acceso mediante bibliotecas e internet.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Desventajas y Limitaciones</h3>
+                    <ul>
+                        <li><strong>Falta de Acceso:</strong> Existencia de documentos clasificados, privados o geográficamente distantes.</li>
+                        <li><strong>Riesgo de Subjetividad:</strong> Dependencia del criterio del investigador al elegir qué fuentes incluir.</li>
+                        <li><strong>Sin Inferencias Estadísticas:</strong> Sus hallazgos no se generalizan cuantitativamente a toda una población.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: EJEMPLOS RESUELTOS -->
+        <section id="ejemplos" class="tab-content">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="filterLevel('ejemplos', 'basico')">Básico (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejemplos', 'intermedio')">Intermedio (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejemplos', 'avanzado')">Avanzado (5)</button>
+            </div>
+
+            <!-- Nivel Básico -->
+            <div class="ejemplos-basico lvl-group">
+                <div class="card">
+                    <span class="badge badge-basico">Básico 1</span>
+                    <h3>Identificación de Investigación Hemerográfica</h3>
+                    <p><strong>Ejemplo:</strong> Analizar las noticias publicadas sobre la erupción de un volcán durante la última semana en los periódicos nacionales.</p>
+                    <p><strong>Explicación:</strong> Es una investigación documental hemerográfica porque la fuente primaria de datos son medios de comunicación impresos o digitales de publicación periódica.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 2</span>
+                    <h3>Uso de Fuentes Bibliográficas</h3>
+                    <p><strong>Ejemplo:</strong> Consultar tres manuales de biología escolar para redactar un resumen sobre la fotosíntesis.</p>
+                    <p><strong>Explicación:</strong> Corresponde a un estudio documental bibliográfico al emplear libros de texto científicos como soporte principal.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 3</span>
+                    <h3>Identificación de Documental Audiovisual</h3>
+                    <p><strong>Ejemplo:</strong> Recopilar discursos grabados en radio y televisión para analizar el lenguaje político de los años 80.</p>
+                    <p><strong>Explicación:</strong> Se apoya en registros sonoros y de video, clasificándose dentro de la investigación documental audiovisual.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 4</span>
+                    <h3>Uso de Documentos de Archivo</h3>
+                    <p><strong>Ejemplo:</strong> Revisar las partidas de nacimiento guardadas en la parroquia del municipio para conocer las fechas de fundación del pueblo.</p>
+                    <p><strong>Explicación:</strong> Corresponde a una investigación documental de archivo, pues recurre a registros oficiales o históricos custodiados.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 5</span>
+                    <h3>Definición de Objetivo Inicial</h3>
+                    <p><strong>Ejemplo:</strong> Establecer en la portada del trabajo: "Determinar las principales causas del tráfico en la ciudad según los informes municipales 2020-2023".</p>
+                    <p><strong>Explicación:</strong> Cumple el primer paso del proceso: definir el objetivo claro indicando el tema y los documentos a consultar.</p>
+                </div>
+            </div>
+
+            <!-- Nivel Intermedio -->
+            <div class="ejemplos-intermedio lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 1</span>
+                    <h3>Investigación Documental Informativa vs. Exploratoria</h3>
+                    <p><strong>Ejemplo:</strong> Un estudiante recopila datos de vacunas para hacer una línea de tiempo (Informativa). Otro revisa los mismos registros para contrastar si la efectividad reportada coincide con la tasa de contagios regional (Exploratoria).</p>
+                    <p><strong>Explicación:</strong> La primera solo sistematiza la información disponible; la segunda experimenta analíticamente comprobando conjeturas.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 2</span>
+                    <h3>Aplicación del Criterio de Selección e Inclusión</h3>
+                    <p><strong>Ejemplo:</strong> Para investigar el impacto ambiental del plástico, el investigador incluye estudios universitarios revisados por pares y descarta blogs sin firma ni fuentes verificables.</p>
+                    <p><strong>Explicación:</strong> Aplica la fase de "Experimento/Selección" controlando el sesgo mediante el descarte metódico de fuentes no confiables.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 3</span>
+                    <h3>Construcción del Marco Teórico</h3>
+                    <p><strong>Ejemplo:</strong> Antes de hacer encuestas sobre nutrición escolar, el investigador lee 10 artículos académicos sobre dietas en la infancia.</p>
+                    <p><strong>Explicación:</strong> Ilustra el uso de la investigación documental como punto de partida indispensable de cualquier proyecto científico.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 4</span>
+                    <h3>Detección de Vacíos de Investigación</h3>
+                    <p><strong>Ejemplo:</strong> Al revisar la literatura sobre historia local, se observa que no existen registros sobre la participación de la mujer en el comercio colonial.</p>
+                    <p><strong>Explicación:</strong> Demuestra una de las ventajas centrales: descubrir áreas no exploradas para futuros trabajos académicos.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 5</span>
+                    <h3>Uso Combinado de Fuentes (Triangulación Documental)</h3>
+                    <p><strong>Ejemplo:</strong> Para estudiar un hecho histórico se analiza el diario personal de un testigo (archivo), la prensa de la época (hemerográfico) y los libros actuales (bibliográfico).</p>
+                    <p><strong>Explicación:</strong> Aumenta el rigor cualitativo al contrastar distintas modalidades documentales sobre un mismo evento.</p>
+                </div>
+            </div>
+
+            <!-- Nivel Avanzado -->
+            <div class="ejemplos-avanzado lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 1</span>
+                    <h3>Tratamiento de la Subjetividad e Inconmensurabilidad Estadística</h3>
+                    <p><strong>Ejemplo:</strong> Un investigador analiza 50 diarios íntimos de campesinos durante una guerra civil para comprender el trauma colectivo. Concluye los estados emocionales pero aclara que no puede afirmar que el 100% de la población del país sintió lo mismo.</p>
+                    <p><strong>Explicación:</strong> Combina análisis cualitativo profundo reconociendo la limitación metodológica de no hacer inferencias estadísticas poblacionales.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 2</span>
+                    <h3>Control de Obstáculos de Acceso y Clasificación de Fuentes</h3>
+                    <p><strong>Ejemplo:</strong> Al no poder revisar expedientes judiciales confidenciales en físico, el investigador busca jurisprudencia pública digitalizada e informes de organismos internacionales acreditados.</p>
+                    <p><strong>Explicación:</strong> Resuelve la desventaja de falta de acceso sustituyendo fuentes restringidas por documentos equivalentes con validez institucional.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 3</span>
+                    <h3>Diseño Metodológico Íntegro en Investigación Documental Exploratoria</h3>
+                    <p><strong>Ejemplo:</strong> Un proyecto busca probar si un decreto educativo del siglo XIX causó la deserción escolar de la época. Define matriz de vacíos, selecciona 120 actas oficiales y contrasta con artículos críticos para sintetizar una nueva interpretación histórica.</p>
+                    <p><strong>Explicación:</strong> Integra los 4 pasos metodológicos (Objetivos, Metodología, Selección/Exclusión y Conclusiones) para validar una hipótesis no resuelta.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 4</span>
+                    <h3>Mitigación del Sesgo de Selección en Internet</h3>
+                    <p><strong>Ejemplo:</strong> Al realizar una búsqueda digital masiva, el investigador establece operadores booleanos exactos (AND, OR, NOT) y criterios temporales fijos para evitar que los algoritmos de búsqueda le muestren solo opiniones afines a la suya.</p>
+                    <p><strong>Explicación:</strong> Estructura el plan de acción tecnológico para preservar la objetividad frente a la abundancia de información en la web.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 5</span>
+                    <h3>Construcción de Estado del Arte y Marco Conceptual</h3>
+                    <p><strong>Ejemplo:</strong> Evaluar 200 resúmenes científicos sobre inteligencia artificial en la educación producidos entre 2020 y 2024 para categorizar las principales posturas a favor y en contra.</p>
+                    <p><strong>Explicación:</strong> Utiliza la investigación documental informativa-bibliográfica avanzada para cartografiar el conocimiento existente y proyectar soluciones.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: EJERCICIOS PRÁCTICOS -->
+        <section id="ejercicios" class="tab-content">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="filterLevel('ejercicios', 'basico')">Básico (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejercicios', 'intermedio')">Intermedio (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejercicios', 'avanzado')">Avanzado (5)</button>
+            </div>
+
+            <!-- Ejercicios Básico -->
+            <div class="ejercicios-basico lvl-group">
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 1</span>
+                    <p><strong>Consigna:</strong> Identifica el tipo de investigación documental que corresponde al uso de periódicos y revistas digitales editados mensualmente.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e1')">Mostrar solución</button>
+                    <div id="sol-e1" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Analizar la naturaleza del material: Periódicos y revistas con edición periódica.<br>
+                        2. Vincular con la tipología estudiada.<br>
+                        3. <strong>Respuesta:</strong> Es una investigación documental <strong>Hemerográfica</strong>.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 2</span>
+                    <p><strong>Consigna:</strong> Menciona dos ejemplos de documentos que se empleen en una investigación documental audiovisual.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e2')">Mostrar solución</button>
+                    <div id="sol-e2" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Recordar qué medios pertenecen al ámbito sonoro y visual.<br>
+                        2. <strong>Respuesta:</strong> Programas de televisión, emisiones radiales, pódcasts o videos de plataformas digitales.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 3</span>
+                    <p><strong>Consigna:</strong> Ordena los siguientes pasos de la investigación documental: (A) Conclusiones, (B) Objetivos, (C) Selección/Experimento, (D) Metodología.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e3')">Mostrar solución</button>
+                    <div id="sol-e3" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Definir qué queremos (Objetivos - B).<br>
+                        2. Definir cómo lo haremos (Metodología - D).<br>
+                        3. Filtrar y analizar la información (Selección - C).<br>
+                        4. Evaluar los resultados (Conclusiones - A).<br>
+                        5. <strong>Orden Correcto:</strong> B ➔ D ➔ C ➔ A.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 4</span>
+                    <p><strong>Consigna:</strong> ¿Por qué la rapidez en la obtención de datos se considera una ventaja de la investigación documental en la era digital?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e4')">Mostrar solución</button>
+                    <div id="sol-e4" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Evaluar el impacto de las tecnologías en el acceso a la información.<br>
+                        2. <strong>Respuesta:</strong> Porque la digitalización de bibliotecas y archivos permite consultar fuentes de todo el mundo instantáneamente sin desplazarse físicamente.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 5</span>
+                    <p><strong>Consigna:</strong> Clasifica el tipo de fuente: "Actas de matrimonio del siglo XVIII conservadas en el palacio municipal".</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e5')">Mostrar solución</button>
+                    <div id="sol-e5" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Observar el origen: Registros oficiales antiguos en custodia.<br>
+                        2. <strong>Respuesta:</strong> Investigación documental <strong>De Archivo</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejercicios Intermedio -->
+            <div class="ejercicios-intermedio lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 6</span>
+                    <p><strong>Consigna:</strong> Lee el siguiente caso: "Carlos resume libros de historia sobre la independencia (Estudio A). Sofía usa esos mismos libros pero busca contradicciones entre autores para comprobar si la fecha oficial del acta es correcta (Estudio B)". Clasifica cuál es Informativo y cuál es Exploratorio.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e6')">Mostrar solución</button>
+                    <div id="sol-e6" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Estudio A solo recopila y organiza ➔ <strong>Informativo</strong>.<br>
+                        2. Estudio B pone a prueba conjeturas y busca explicaciones o comprobaciones ➔ <strong>Exploratorio</strong>.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 7</span>
+                    <p><strong>Consigna:</strong> Explica por qué una investigación documental no permite realizar inferencias estadísticas sobre una población entera.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e7')">Mostrar solución</button>
+                    <div id="sol-e7" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. La investigación documental no aplica cuestionarios a muestras cuantitativas aleatorias de personas.<br>
+                        2. Analiza datos cualitativos e información documental seleccionada deliberadamente por el autor.<br>
+                        3. <strong>Respuesta:</strong> Al carecer de un muestreo cuantitativo probabilístico, sus conclusiones no son generalizables numéricamente.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 8</span>
+                    <p><strong>Consigna:</strong> Diseña un criterio de inclusión y uno de exclusión para una investigación documental sobre "Los efectos de la educación virtual durante 2020".</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e8')">Mostrar solución</button>
+                    <div id="sol-e8" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <strong>Criterio de Inclusión:</strong> Artículos científicos y reportes oficiales publicados entre 2020 y 2023 sobre educación secundaria.<br>
+                        • <strong>Criterio de Exclusión:</strong> Publicaciones en redes sociales personales u opiniones sin respaldo institucional o bibliográfico.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 9</span>
+                    <p><strong>Consigna:</strong> ¿De qué manera la investigación documental contribuye a evitar la repetición de errores en proyectos científicos futuros?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e9')">Mostrar solución</button>
+                    <div id="sol-e9" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Al revisar la literatura previa, se conocen los fallos metodológicos o teóricos cometidos por autores anteriores.<br>
+                        2. <strong>Respuesta:</strong> Permite orientar el plan de trabajo por caminos ya validados, ahorrando tiempo y corrigiendo desviaciones pasadas.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 10</span>
+                    <p><strong>Consigna:</strong> Un investigador quiere estudiar la evolución de la música popular en los años 90. Propón un esquema de fuentes que integre investigación bibliográfica, hemerográfica y audiovisual.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e10')">Mostrar solución</button>
+                    <div id="sol-e10" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <strong>Bibliográfica:</strong> Libros sobre historia de la música y teoría musical.<br>
+                        • <strong>Hemerográfica:</strong> Revistas musicales y suplementos de periódicos de los años 90.<br>
+                        • <strong>Audiovisual:</strong> Videoclips, entrevistas archivadas de televisión y grabaciones de conciertos de la época.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejercicios Avanzado -->
+            <div class="ejercicios-avanzado lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 11</span>
+                    <p><strong>Consigna:</strong> Plantea una propuesta metodológica documental completa para estudiar: "La influencia de los edictos reales en la economía colonial de Guatemala". Especifica: Objetivo, Tipos de fuentes documentales, Criterio de Selección y Resultado esperado.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e11')">Mostrar solución</button>
+                    <div id="sol-e11" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <strong>Objetivo:</strong> Evaluar las consecuencias comerciales de los edictos reales promulgados en el siglo XVIII.<br>
+                        • <strong>Fuentes:</strong> De archivo (Edictos e impuestos coloniales) y Bibliográfica (Análisis historiográficos modernos).<br>
+                        • <strong>Selección:</strong> Documentos emitidos entre 1750 y 1800 custodiados en archivos históricos oficiales.<br>
+                        • <strong>Resultado:</strong> Un informe cualitativo explicativo sobre las restricciones al libre comercio.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 12</span>
+                    <p><strong>Consigna:</strong> Explica cómo afecta el "sesgo de subjetividad del investigador" en la selección de documentos y propone dos mecanismos para neutralizarlo.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e12')">Mostrar solución</button>
+                    <div id="sol-e12" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. <strong>Afectación:</strong> El investigador puede elegir conscientemente solo los textos que coincidan con su opinión previa, descartando posturas opuestas.<br>
+                        2. <strong>Mecanismo 1:</strong> Definir una matriz de criterios rígidos de inclusión y exclusión antes de iniciar la lectura.<br>
+                        3. <strong>Mecanismo 2:</strong> Consultar activamente literatura crítica o fuentes de posturas contrapuestas para realizar una triangulación objetiva.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 13</span>
+                    <p><strong>Consigna:</strong> ¿Cómo se resuelve metodológicamente el problema de la "Falta de acceso" cuando un documento clave de archivo se encuentra clasificado o físicamente inalcanzable?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e13')">Mostrar solución</button>
+                    <div id="sol-e13" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. Recurrir a fuentes secundarias de autores de prestigio que hayan tenido acceso autorizado previo al documento.<br>
+                        2. Consultar registros o testimonios hemerográficos o audiovisuales de la misma época que analicen el documento bloqueado.<br>
+                        3. Declarar explícitamente en la metodología la limitación del acceso para transparentar el alcance de las conclusiones.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 14</span>
+                    <p><strong>Consigna:</strong> Analiza críticamente la siguiente afirmación: "Dado que el documental audiovisual siempre expresa el punto de vista de su autor, no debe utilizarse en investigaciones científicas". Argumenta en contra.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e14')">Mostrar solución</button>
+                    <div id="sol-e14" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        La postura es incorrecta. Todo documento posee algún grado de intencionalidad. El valor científico del documental audiovisual radica en que constituye un <strong>objeto de estudio cualitativo</strong> sobre el pensamiento, ideología e imaginario social de una época. Utilizado de forma crítica y contrastado con otras fuentes, aporta datos valiosos e insustituibles.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 15</span>
+                    <p><strong>Consigna:</strong> Argumenta la importancia de la investigación documental como el paso donde se origina el "marco teórico" en cualquier investigación cuantitativa o cualitativa de campo.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e15')">Mostrar solución</button>
+                    <div id="sol-e15" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        Ningún estudio de campo surge del vacío. La investigación documental sustenta conceptualmente las variables, aporta antecedentes históricos, define teorías explicativas y evita duplicar hallazgos. Sin ella, el trabajo de campo carecería de validez científica y de categorías para interpretar sus resultados.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: REFLEXIÓN CRÍTICA -->
+        <section id="reflexion" class="tab-content">
+            <div class="card">
+                <h3>Preguntas para el Análisis Conceptual y Pensamiento Lógico</h3>
+                <p>Reflexiona detenidamente sobre los aspectos metodológicos, éticos y tecnológicos de la investigación documental:</p>
+            </div>
+
+            <div class="card">
+                <h3>1. Sobreabundancia de Información y Curaduría Crítica</h3>
+                <p>En la actualidad, internet ofrece acceso a millones de páginas en segundos. ¿De qué manera la velocidad y la cantidad de información pueden convertirse en un obstáculo si el investigador no posee criterios de selección rigurosos?</p>
+            </div>
+
+            <div class="card">
+                <h3>2. Objetividad y Subjetividad en las Fuentes</h3>
+                <p>Si se afirma que todo documental o texto escrito refleja el punto de vista o la postura de su autor, ¿es posible lograr una investigación documental verdaderamente objetiva? ¿Qué papel juega la neutralidad metodológica del investigador?</p>
+            </div>
+
+            <div class="card">
+                <h3>3. Inteligencia Artificial y Fuentes Sintéticas</h3>
+                <p>Con la llegada de herramientas que resumen o generan textos automáticamente, ¿qué riesgos éticos y científicos surgen si un estudiante sustituye la lectura directa de fuentes documentales por resúmenes generados por IA?</p>
+            </div>
+
+            <div class="card">
+                <h3>4. El Valor Histórico de los Archivos Olvidados</h3>
+                <p>Muchos archivos históricos en papel corren el riesgo de destruirse por falta de conservación. ¿Qué impacto tiene para la memoria colectiva e identidad de una sociedad la pérdida irrecupable de documentos de archivo?</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: EVALUACIÓN FORMATIVA -->
+        <section id="evaluacion" class="tab-content">
+            <div class="card">
+                <h3>Prueba de Autoevaluación y Refuerzo de Conceptos</h3>
+                <p>Resuelve mentalmente o en tu cuaderno los siguientes reactivos y despliega las soluciones para verificar tu aprendizaje.</p>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 1: Definición Fundamental</h3>
+                <p>¿Cuál de los siguientes enunciados define adecuadamente la investigación documental?</p>
+                <ol type="a">
+                    <li>Es un experimento que aplica encuestas numéricas a grandes grupos de personas.</li>
+                    <li>Es la investigación que obtiene, organiza y analiza datos provenientes de fuentes escritas, habladas, de archivo o audiovisuales.</li>
+                    <li>Es la producción cinematográfica realizada exclusivamente para entretener al público con actores de ficción.</li>
+                </ol>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev1')">Mostrar solución</button>
+                <div id="sol-ev1" class="solution-box">
+                    <strong>Respuesta Correcta: b)</strong> Es la investigación que obtiene, organiza y analiza datos de fuentes documentales (escritas, orales, audiovisuales o de archivo).
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 2: Relación de Términos</h3>
+                <p>Relaciona la tipología documental con el material de consulta representativo:</p>
+                <p><em>1. Documental Hemerográfico</em> ➔ A. Expedientes policiales o judiciales antiguos.<br>
+                <em>2. Documental de Archivo</em> ➔ B. Diarios, periódicos y revistas mensuales.<br>
+                <em>3. Documental Bibliográfico</em> ➔ C. Libros académicos y manuales especializados.</p>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev2')">Mostrar solución</button>
+                <div id="sol-ev2" class="solution-box">
+                    <strong>Solución Correcta:</strong><br>
+                    1 ➔ B (Hemerográfico - Diarios y periódicos).<br>
+                    2 ➔ A (De Archivo - Expedientes antiguos).<br>
+                    3 ➔ C (Bibliográfico - Libros y manuales).
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 3: Análisis de Proceso</h3>
+                <p>¿En qué consiste el paso de "Metodología" dentro de la estructura de una investigación documental?</p>
+                <ol type="a">
+                    <li>En redactar directamente el informe final sin revisar fuentes.</li>
+                    <li>En estructurar el plan de acción que indica cómo se buscará y procesará la información.</li>
+                    <li>En eliminar todos los documentos que no concuerden con nuestra opinión personal.</li>
+                </ol>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev3')">Mostrar solución</button>
+                <div id="sol-ev3" class="solution-box">
+                    <strong>Respuesta Correcta: b)</strong> Consiste en diseñar el plan de acción que establece cómo se buscará, organizará y evaluará la información.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 4: Caso Práctico de Aplicación</h3>
+                <p>Un estudiante necesita investigar las leyes laborales aprobadas en Guatemala entre 1944 y 1954. Especifica el tipo de investigación documental requerida y señala una ventaja de apoyarse en fuentes digitales para este caso.</p>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev4')">Mostrar solución</button>
+                <div id="sol-ev4" class="solution-box">
+                    <strong>Solución Propuesta:</strong><br>
+                    • <strong>Tipo:</strong> Investigación documental <strong>De Archivo</strong> (o combinada con Bibliográfica/Hemerográfica de la época).<br>
+                    • <strong>Ventaja Digital:</strong> Si las leyes y diarios oficiales de la época están digitalizados, el estudiante podrá consultar decretos históricos a gran velocidad sin necesidad de manipulación física que deteriore los documentos antiguos.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Banner Inferior Institucional -->
+    <footer class="footer-banner">
+        Colegio Montano • Excelencia Educativa e Innovación Digital
+    </footer>
+</div>
+
+<script>
+    // Gestión de Pestañas Principales
+    function switchTab(tabId) {
+        const tabs = document.querySelectorAll('.tab-content');
+        const buttons = document.querySelectorAll('.tab-btn');
+
+        tabs.forEach(tab => tab.classList.remove('active'));
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Filtros de Nivel (Sub-pestañas para Ejemplos y Ejercicios)
+    function filterLevel(section, level) {
+        const parent = document.getElementById(section);
+        const groups = parent.querySelectorAll('.lvl-group');
+        const buttons = parent.querySelectorAll('.sub-btn');
+
+        groups.forEach(group => group.style.display = 'none');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        parent.querySelector('.' + section + '-' + level).style.display = 'block';
+        event.currentTarget.classList.add('active');
+    }
+
+    // Toggle para Botones de Solución Oculta
+    function toggleSolution(id) {
+        const box = document.getElementById(id);
+        const btn = event.currentTarget;
+        if (box.style.display === "block") {
+            box.style.display = "none";
+            btn.textContent = "Mostrar solución";
+        } else {
+            box.style.display = "block";
+            btn.textContent = "Ocultar solución";
+        }
+    }
+
+    // Función Fullscreen (Pantalla Completa)
+    function toggleFullscreen() {
+        const container = document.getElementById('pizarra');
+        if (!document.fullscreenElement) {
+            if (container.requestFullscreen) {
+                container.requestFullscreen();
+            } else if (container.webkitRequestFullscreen) { /* Safari */
+                container.webkitRequestFullscreen();
+            } else if (container.msRequestFullscreen) { /* IE11 */
+                container.msRequestFullscreen();
+            }
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

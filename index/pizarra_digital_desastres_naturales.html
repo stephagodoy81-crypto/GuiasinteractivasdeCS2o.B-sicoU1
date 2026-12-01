@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizarra Digital - Fenómenos y Desastres Naturales</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Configuración personalizada de Tailwind con la paleta institucional -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        montano: {
+                            blue: '#1269A8',
+                            yellow: '#F7D615',
+                            teal: '#54887D',
+                            lightblue: '#88B5C7',
+                            olive: '#A6B046',
+                            bg: '#F2F5E9'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .board-container {
+            border: 8px solid #F7D615;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            background-color: #F2F5E9;
+        }
+        .tab-btn.active {
+            background-color: #1269A8;
+            color: #ffffff;
+            border-bottom: 4px solid #F7D615;
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover:not(.active) {
+            background-color: rgba(18, 105, 168, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-2 md:p-6 font-sans text-gray-800">
+
+    <!-- MARCO / LIENZO DE PIZARRA DIGITAL -->
+    <div id="pizarra-marco" class="board-container max-w-6xl mx-auto rounded-2xl overflow-hidden flex flex-col min-h-[85vh]">
+        
+        <!-- BARRA SUPERIOR / ENCABEZADO INSTITUCIONAL -->
+        <header class="bg-[#1269A8] text-white p-4 flex flex-wrap items-center justify-between gap-4 border-b-4 border-[#F7D615]">
+            <div class="flex items-center gap-4">
+                <div class="bg-white p-1 rounded-lg shadow-sm flex items-center justify-center">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" 
+                         alt="Colegio Montano Logo" 
+                         class="h-12 w-auto object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/120x50/1269A8/FFFFFF?text=MONTANO';">
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-wide">COLEGIO MONTANO</h1>
+                    <p class="text-xs md:text-sm text-[#F7D615] font-semibold">Guía de Estudio Interactiva | Ciencias Naturales</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-3">
+                <div class="text-right text-xs md:text-sm bg-[#54887D] px-3 py-1.5 rounded-lg border border-[#A6B046]">
+                    <p class="font-bold">Docente: <span class="text-white font-normal">Stephany Godoy</span></p>
+                    <p class="font-bold">Grado: <span class="text-[#F7D615]">Segundo Básico</span></p>
+                </div>
+                <!-- BOTÓN DE PANTALLA COMPLETA -->
+                <button onclick="toggleFullscreen()" class="bg-[#F7D615] hover:bg-yellow-400 text-[#1269A8] font-bold px-3 py-2 rounded-lg text-xs md:text-sm flex items-center gap-2 shadow transition-transform active:scale-95">
+                    <i class="fa-solid fa-[#1269A8] fa-expand" id="fullscreen-icon"></i>
+                    <span id="fullscreen-text">⛶ Pantalla Completa</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- TÍTULO PRINCIPAL DE LA CLASE -->
+        <div class="bg-white px-6 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-volcano text-[#1269A8] text-xl"></i>
+                <h2 class="text-lg md:text-xl font-bold text-[#1269A8]">Tema: Fenómenos y Desastres Naturales</h2>
+            </div>
+            <span class="bg-[#A6B046] text-white text-xs px-2.5 py-1 rounded-full font-bold">Unidad 2 - Geología y Meteorología</span>
+        </div>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS HORIZONTALES -->
+        <nav class="bg-white border-b-2 border-[#88B5C7] flex overflow-x-auto">
+            <button onclick="switchTab('teoria')" id="tab-teoria" class="tab-btn active font-bold text-sm md:text-base px-5 py-3 flex items-center gap-2 whitespace-nowrap text-[#1269A8]">
+                <i class="fa-solid fa-[#1269A8] fa-book-open"></i> 1. Explicación Teórica
+            </button>
+            <button onclick="switchTab('ejemplos')" id="tab-ejemplos" class="tab-btn font-bold text-sm md:text-base px-5 py-3 flex items-center gap-2 whitespace-nowrap text-[#1269A8]">
+                <i class="fa-solid fa-laptop-code"></i> 2. Ejemplos Resueltos (15)
+            </button>
+            <button onclick="switchTab('ejercicios')" id="tab-ejercicios" class="tab-btn font-bold text-sm md:text-base px-5 py-3 flex items-center gap-2 whitespace-nowrap text-[#1269A8]">
+                <i class="fa-solid fa-pen-ruler"></i> 3. Ejercicios Prácticos (15)
+            </button>
+            <button onclick="switchTab('reflexion')" id="tab-reflexion" class="tab-btn font-bold text-sm md:text-base px-5 py-3 flex items-center gap-2 whitespace-nowrap text-[#1269A8]">
+                <i class="fa-solid fa-brain"></i> 4. Reflexión Crítica
+            </button>
+            <button onclick="switchTab('evaluacion')" id="tab-evaluacion" class="tab-btn font-bold text-sm md:text-base px-5 py-3 flex items-center gap-2 whitespace-nowrap text-[#1269A8]">
+                <i class="fa-solid fa-clipboard-check"></i> 5. Evaluación Formativa
+            </button>
+        </nav>
+
+        <!-- ÁREA DE CONTENIDO PRINCIPAL (LIENZO) -->
+        <main class="p-4 md:p-6 flex-grow bg-[#F2F5E9]">
+            
+            <!-- PESTAÑA 1: TEORÍA -->
+            <section id="content-teoria" class="space-y-6">
+                <div class="bg-white p-5 rounded-xl border-l-4 border-[#1269A8] shadow-sm">
+                    <h3 class="text-xl font-bold text-[#1269A8] mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-earth-americas text-[#54887D]"></i> 1. ¿Qué es un Fenómeno Natural vs. Desastre Natural?
+                    </h3>
+                    <p class="text-gray-700 leading-relaxed mb-3">
+                        Un <strong>fenómeno natural</strong> es cualquier evento que ocurre en la naturaleza sin intervención humana (lluvia, auroras boreales, erupciones, mareas). Son parte del equilibrio dinámico del planeta.
+                    </p>
+                    <p class="text-gray-700 leading-relaxed bg-[#88B5C7]/20 p-3 rounded-lg border border-[#88B5C7]">
+                        <strong class="text-[#1269A8]">¡Diferencia clave!</strong> Un fenómeno natural se convierte en <strong>Desastre Natural</strong> únicamente cuando alcanza una magnitud inusual o extrema que afecta negativamente a poblaciones humanas, provocando pérdidas de vidas, daños materiales y alteraciones del medio ambiente.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-[#54887D] text-lg mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> Clasificación por su Origen
+                        </h4>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li><strong class="text-[#1269A8]">Geológicos:</strong> Tienen origen en el interior o superficie terrestre (Terremotos, Erupciones Volcánicas, Deslizamientos).</li>
+                            <li><strong class="text-[#1269A8]">Meteorológicos / Atmosféricos:</strong> Producidos por la atmósfera (Huracanes, Tornados, Tormentas eléctricas).</li>
+                            <li><strong class="text-[#1269A8]">Hidrológicos:</strong> Dinámica del agua en ríos y mares (Inundaciones, Tsunamis, Marejadas).</li>
+                            <li><strong class="text-[#1269A8]">Biológicos:</strong> Relacionados con organismos vivos (Plagas, epidemias transmitidas por vectores).</li>
+                            <li><strong class="text-[#1269A8]">Astronómicos:</strong> Eventos en el espacio exterior (Eclipses, meteoritos).</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                        <h4 class="font-bold text-[#54887D] text-lg mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved"></i> Prevención y Mitigación de Desastres
+                        </h4>
+                        <p class="text-sm text-gray-700 mb-3">Aunque no podemos evitar eventos geológicos o climáticos extremos, la vulnerabilidad se reduce con:</p>
+                        <ul class="space-y-1.5 text-sm text-gray-700 list-disc list-inside">
+                            <li><strong>Educación y preparación comunitaria:</strong> Simulacros y planes de evacuación.</li>
+                            <li><strong>Planificación del uso del suelo:</strong> No construir en zonas de riesgo.</li>
+                            <li><strong>Construcción resistente:</strong> Normas antisísmicas y defensas fluviales.</li>
+                            <li><strong>Alerta temprana:</strong> Redes sismológicas y monitoreo de tormentas.</li>
+                            <li><strong>Cooperación internacional:</strong> Asistencia y tecnología compartida.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: EJEMPLOS RESUELTOS -->
+            <section id="content-ejemplos" class="hidden space-y-6">
+                <div class="bg-[#1269A8] text-white p-4 rounded-xl flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold">Ejemplos Analizados y Clasificados</h3>
+                        <p class="text-xs text-[#F7D615]">15 Casos guiados ordenados por nivel de dificultad</p>
+                    </div>
+                    <span class="bg-[#F7D615] text-[#1269A8] font-bold text-xs px-3 py-1 rounded-full">Segundo Básico</span>
+                </div>
+
+                <!-- BLOQUE BÁSICO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D] uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-3 h-3 bg-[#A6B046] rounded-full inline-block"></span> Nivel Básico (5 Ejemplos)
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">1. Terremoto de Haití (2010):</strong> Evento geológico de magnitud 7.0 que causó alta devastación debido a la vulnerabilidad en las construcciones urbanas.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">2. Huracán Katrina (EE.UU. 2005):</strong> Ciclón tropical meteorológico con lluvias e inundaciones catastróficas por la rotura de diques en Nueva Orleans.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">3. Erupción Monte Pinatubo (1991):</strong> Fenómeno geológico en Filipinas que arrojó ceniza a la atmósfera alterando la temperatura global temporalmente.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">4. Lluvia vs. Inundación:</strong> Una lluvia regular es un fenómeno hidrológico normal. Si anega viviendas por falta de drenajes, es un desastre.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">5. Mareas Oceánicas:</strong> Fenómeno hidrológico/astronómico causado por la gravedad de la Luna; ocurre a diario sin ser un desastre.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE INTERMEDIO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D] uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-3 h-3 bg-[#88B5C7] rounded-full inline-block"></span> Nivel Intermedio (5 Ejemplos)
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">6. Terremoto y Tsunami de Tohoku (Japón 2011):</strong> Evento geológico en el lecho marino (magnitud 9.0) que generó un tsunami hidrológico y un posterior fallo nuclear.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">7. Incendios en Australia (2019-2020):</strong> Desastre combinado por sequía meteorológica, altas temperaturas y vegetación seca con impacto biológico ambiental masivo.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">8. Deslizamiento en Sierra Leona (2017):</strong> Evento geológico desencadenado por saturación hídrica (lluvias intensas) y deforestación en laderas habitadas.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">9. Inundaciones del Río Yangtsé (1998):</strong> Fenómeno hidrológico prolongado en China generado por lluvias monzónicas y deforestación en la cuenca del río.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">10. Auroras Boreales:</strong> Fenómeno astronómico/atmosférico por interacción de partículas solares con la magnetósfera. Visualmente impresionante e inofensivo.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE AVANZADO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D] uppercase tracking-wide flex items-center gap-2">
+                        <span class="w-3 h-3 bg-[#1269A8] rounded-full inline-block"></span> Nivel Avanzado (5 Ejemplos)
+                    </h4>
+                    <div class="grid md:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">11. Cadena Causa-Efecto (Sismo-Tsunami-Inundación):</strong> Un sismo en el lecho marino deforma la columna de agua (Tsunami) que al impactar la costa se convierte en inundación catastrófica.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">12. Sequías y Seguridad Alimentaria:</strong> Fenómeno meteorológico extendido que agota capas freáticas, destruye cosechas e incita hambrunas (impacto socioeconómico).
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">13. Plagas de Langostas en África:</strong> Fenómeno biológico favorecido por ciclones atípicos en desiertos que alteran la reproducción masiva del insecto.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">14. Construcción Antisísmica vs. Magnitud:</strong> Edificaciones adaptadas con aisladores de base reducen la aceleración sísmica, evitando que un sismo fuerte termine en catástrofe humana.
+                        </div>
+                        <div class="bg-white p-3.5 rounded-lg border border-gray-200 shadow-sm">
+                            <strong class="text-[#1269A8]">15. Erupción en isla deshabitada:</strong> Una erupción volcánica de gran poder en una isla sin población no constituye desastre natural, manteniéndose solo como fenómeno geológico.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 3: EJERCICIOS PRÁCTICOS -->
+            <section id="content-ejercicios" class="hidden space-y-6">
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-[#1269A8]">Ejercicios de Aplicación y Clasificación</h3>
+                        <p class="text-xs text-gray-600">Analiza cada planteamiento y comprueba la respuesta con el botón interactivo.</p>
+                    </div>
+                    <span class="text-xs font-bold bg-[#88B5C7] text-white px-3 py-1 rounded-full">15 Ejercicios</span>
+                </div>
+
+                <!-- NIVEL BÁSICO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D]">Nivel Básico</h4>
+                    
+                    <!-- Ejercicio 1 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">1. Clasifica el siguiente evento: "Un movimiento repentino en las placas tectónicas que provoca la sacudida del suelo".</p>
+                        <button onclick="toggleSolution('sol-ex1')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex1">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex1" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Fenómeno/Desastre Geológico (Terremoto o sismo).
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 2 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">2. ¿Qué diferencia principal existe entre una lluvia fuerte en la selva y una lluvia fuerte en una ciudad sin drenajes?</p>
+                        <button onclick="toggleSolution('sol-ex2')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex2">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex2" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> En la selva es solo un fenómeno natural hidrológico. En la ciudad sin drenajes se convierte en desastre natural al inundar calles y dañar viviendas.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 3 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">3. Identifica a qué tipo pertenece una plaga de mosquitos transmitiendo enfermedades en un municipio.</p>
+                        <button onclick="toggleSolution('sol-ex3')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex3">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex3" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Fenómeno / Desastre Biológico.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 4 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">4. ¿Cómo se llama la escala que mide la magnitud local de un terremoto?</p>
+                        <button onclick="toggleSolution('sol-ex4')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex4">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex4" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Escala de Richter.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 5 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">5. Menciona dos medidas de prevención básica en caso de sismos en el colegio.</p>
+                        <button onclick="toggleSolution('sol-ex5')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex5">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex5" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Realizar simulacros periódicos, identificar zonas seguras y evacuación ordenada hacia el patio.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NIVEL INTERMEDIO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D]">Nivel Intermedio</h4>
+
+                    <!-- Ejercicio 6 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">6. Explica la relación de causa y efecto entre un terremoto submarino y una inundación en la costa.</p>
+                        <button onclick="toggleSolution('sol-ex6')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex6">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex6" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> El movimiento sísmico desplaza la corteza marina oceánica, desplazando grandes volúmenes de agua que forman olas gigantes (Tsunami) las cuales penetran en tierra causando inundaciones.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 7 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">7. ¿Por qué la deforestación aumenta el riesgo de deslizamientos de tierra durante las lluvias?</p>
+                        <button onclick="toggleSolution('sol-ex7')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex7">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex7" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Las raíces de los árboles absorben agua y sostienen la estructura del suelo. Sin vegetación, la tierra se satura rápido de agua y se desmorona por gravedad.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 8 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">8. Clasifica el evento de los incendios forestales en Australia (2019-2020) y nombra 2 causas principales.</p>
+                        <button onclick="toggleSolution('sol-ex8')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex8">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex8" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Es un desastre combinado (meteorológico/humano). Causas: Sequías severas con altas temperaturas y acción humana o descargas eléctricas.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 9 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">9. ¿En qué consiste la planificación del uso del suelo como medida de prevención?</p>
+                        <button onclick="toggleSolution('sol-ex9')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex9">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex9" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Consiste en establecer leyes y reglamentos urbanos que prohíban construir viviendas o infraestructuras en zonas de alto riesgo (como laderas inestables o cauces de ríos).
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 10 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">10. ¿Por qué una erupción volcánica puede generar consecuencias climáticas globales?</p>
+                        <button onclick="toggleSolution('sol-ex10')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex10">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex10" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Porque libera grandes volúmenes de ceniza y gases de azufre a la estratósfera que bloquean la radiación solar reduciendo temporalmente la temperatura del planeta (ej. Monte Pinatubo 1991).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NIVEL AVANZADO -->
+                <div class="space-y-3">
+                    <h4 class="text-md font-bold text-[#54887D]">Nivel Avanzado</h4>
+
+                    <!-- Ejercicio 11 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">11. Diseña un esquema de plan de contingencia escolar paso a paso ante la amenaza de un terremoto durante la jornada de clases.</p>
+                        <button onclick="toggleSolution('sol-ex11')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex11">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex11" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> 
+                            1. Alerta/Alarma sismológica. <br>
+                            2. Agacharse, cubrirse y agarrarse (bajo el escritorio o al lado de columnas). <br>
+                            3. Mantener la calma y esperar el fin de la sacudida principal. <br>
+                            4. Evacuar ordenadamente por rutas señalizadas hacia el punto de encuentro en patio exterior. <br>
+                            5. Conteo de alumnos y pase de lista por los docentes.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 12 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">12. Analiza el siguiente caso: Dos ciudades (A y B) reciben un sismo de magnitud 7.5. La Ciudad A no tiene muertes ni colapsos. La Ciudad B sufre pérdidas catastróficas. Explica las razones científicas y estructurales.</p>
+                        <button onclick="toggleSolution('sol-ex12')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex12">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex12" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> La diferencia radica en el grado de <strong>vulnerabilidad</strong>: la Ciudad A implementó ingeniería y construcción antisísmica, educación ciudadana e infraestructura resistente; la Ciudad B carecía de códigos de construcción, con edificaciones vulnerables e inadecuado ordenamiento territorial.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 13 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">13. Explica cómo el Cambio Climático influye en la intensidad de los desastres hidrometeorológicos como los huracanes.</p>
+                        <button onclick="toggleSolution('sol-ex13')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex13">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex13" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> El aumento de las temperaturas oceánicas evapora más agua y aporta mayor energía térmica a la atmósfera, haciendo que los huracanes carguen más agua e intensifiquen la fuerza de sus vientos.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 14 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">14. Argumenta por qué los sistemas de alerta temprana requieren de cooperación tecnológica e internacional.</p>
+                        <button onclick="toggleSolution('sol-ex14')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex14">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex14" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> Los eventos atmosféricos y oceánicos (como tsunamis y huracanes) cruzan fronteras nacionales. Se requiere el intercambio de datos satelitales, voyas oceánicas y monitoreo sísmico en tiempo real entre distintos países.
+                        </div>
+                    </div>
+
+                    <!-- Ejercicio 15 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <p class="text-sm font-semibold text-gray-800">15. Elabora un cuadro comparativo rápido entre Magnitud (Escala de Richter) e Intensidad (Escala de Mercalli) de un terremoto.</p>
+                        <button onclick="toggleSolution('sol-ex15')" class="mt-2 text-xs font-bold text-[#1269A8] hover:text-[#54887D] flex items-center gap-1">
+                            <i class="fa-solid fa-eye"></i> <span id="btn-sol-ex15">Mostrar solución</span>
+                        </button>
+                        <div id="sol-ex15" class="hidden mt-2 p-3 bg-[#88B5C7]/20 border border-[#88B5C7] rounded-lg text-xs text-gray-700">
+                            <strong>Respuesta:</strong> 
+                            • <em>Magnitud (Richter):</em> Mide la cantidad de energía liberada en el foco del sismo (valor numérico único).<br>
+                            • <em>Intensidad (Mercalli):</em> Mide los efectos, percepción y nivel de daños causados en una ubicación específica (varía según la distancia al epicentro).
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: PREGUNTAS DE REFLEXIÓN CRÍTICA -->
+            <section id="content-reflexion" class="hidden space-y-6">
+                <div class="bg-white p-5 rounded-xl border-l-4 border-[#F7D615] shadow-sm">
+                    <h3 class="text-xl font-bold text-[#1269A8] mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-[#1269A8] fa-lightbulb text-[#F7D615]"></i> Cuestionamientos para el Análisis y Pensamiento Crítico
+                    </h3>
+                    <p class="text-sm text-gray-700">
+                        Lee detenidamente cada pregunta abierta. Debates en clase conducidos por la profesora Stephany Godoy para profundizar en el razonamiento lógico.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#54887D] text-white text-xs px-2 py-1 rounded font-bold">Reflexión 1</span>
+                        <h4 class="font-bold text-[#1269A8]">¿Son los desastres 100% "naturales"?</h4>
+                        <p class="text-sm text-gray-600">
+                            Reflexiona: Si el fenómeno es provocado por la Tierra, pero los daños suceden por construcciones deficientes o falta de evacuación, ¿hasta qué punto la responsabilidad es humana?
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#54887D] text-white text-xs px-2 py-1 rounded font-bold">Reflexión 2</span>
+                        <h4 class="font-bold text-[#1269A8]">Desigualdad Socioeconómica y Riesgo</h4>
+                        <p class="text-sm text-gray-600">
+                            ¿Por qué los países en desarrollo o las personas con menores recursos suelen sufrir mayores daños y pérdidas durante un desastre natural?
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#54887D] text-white text-xs px-2 py-1 rounded font-bold">Reflexión 3</span>
+                        <h4 class="font-bold text-[#1269A8]">Tecnología vs. Impredecibilidad</h4>
+                        <p class="text-sm text-gray-600">
+                            A pesar de tener avances científicos modernos, ¿por qué los sismos continúan siendo eventos que no se pueden predecir con fecha y hora exacta?
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2">
+                        <span class="bg-[#54887D] text-white text-xs px-2 py-1 rounded font-bold">Reflexión 4</span>
+                        <h4 class="font-bold text-[#1269A8]">El papel de la Educación Escolar</h4>
+                        <p class="text-sm text-gray-600">
+                            ¿De qué manera los conocimientos aprendidos en la asignatura de Ciencias Naturales en el Colegio Montano pueden ayudarte a proteger a tu familia frente a una emergencia?
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 5: EVALUACIÓN FORMATIVA -->
+            <section id="content-evaluacion" class="hidden space-y-6">
+                <div class="bg-white p-5 rounded-xl border-l-4 border-[#A6B046] shadow-sm">
+                    <h3 class="text-xl font-bold text-[#1269A8] mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-[#1269A8] fa-list-check"></i> Evaluación Formativa Autoguiada
+                    </h3>
+                    <p class="text-sm text-gray-700">
+                        Responde a las siguientes preguntas en tu cuaderno y utiliza los botones interactivos para verificar tus respuestas paso a paso.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Pregunta Eval 1 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-bold text-gray-800 text-sm md:text-base">Pregunta 1: Definición y Términos</h4>
+                            <span class="bg-[#A6B046] text-white text-xs px-2 py-0.5 rounded">Opción Múltiple</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">¿Cuál de las siguientes situaciones describe MEJOR un desastre natural?</p>
+                        <ol class="list-alpha list-inside text-sm text-gray-700 mt-2 space-y-1">
+                            <li>a) Una erupción volcánica en un planeta deshabitado.</li>
+                            <li>b) Un terremoto submarino que no genera olas cerca de la costa.</li>
+                            <li>c) Un desbordamiento de río provocado por lluvias que destruye cultivos y viviendas.</li>
+                            <li>d) La formación diaria de las mareas por efecto lunar.</li>
+                        </ol>
+                        <button onclick="toggleSolution('sol-ev1')" class="mt-3 bg-[#1269A8] text-white text-xs px-3 py-1.5 rounded-lg hover:bg-[#54887D] transition">
+                            <span id="btn-sol-ev1">Mostrar solución detallada</span>
+                        </button>
+                        <div id="sol-ev1" class="hidden mt-3 p-3 bg-[#F2F5E9] border border-[#54887D] rounded-lg text-xs text-gray-800">
+                            <strong class="text-[#1269A8]">Respuesta correcta: c)</strong><br>
+                            <em>Explicación:</em> Para ser considerado desastre natural, el fenómeno debe impactar negativamente a una comunidad provocando daños severos en personas o bienes.
+                        </div>
+                    </div>
+
+                    <!-- Pregunta Eval 2 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-bold text-gray-800 text-sm md:text-base">Pregunta 2: Clasificación de Eventos</h4>
+                            <span class="bg-[#54887D] text-white text-xs px-2 py-0.5 rounded">Relación de Columnas</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">Clasifica el origen de los siguientes eventos (Geológico, Meteorológico, Hidrológico, Biológico):</p>
+                        <ul class="text-sm text-gray-700 mt-2 space-y-1">
+                            <li>1. Tornado violentos.</li>
+                            <li>2. Deslizamiento de ladera.</li>
+                            <li>3. Tsunami en franja costera.</li>
+                            <li>4. Plaga de langostas.</li>
+                        </ul>
+                        <button onclick="toggleSolution('sol-ev2')" class="mt-3 bg-[#1269A8] text-white text-xs px-3 py-1.5 rounded-lg hover:bg-[#54887D] transition">
+                            <span id="btn-sol-ev2">Mostrar solución detallada</span>
+                        </button>
+                        <div id="sol-ev2" class="hidden mt-3 p-3 bg-[#F2F5E9] border border-[#54887D] rounded-lg text-xs text-gray-800">
+                            <strong class="text-[#1269A8]">Respuesta correcta:</strong><br>
+                            1. Tornado → <strong>Meteorológico</strong><br>
+                            2. Deslizamiento → <strong>Geológico</strong><br>
+                            3. Tsunami → <strong>Hidrológico</strong><br>
+                            4. Plaga → <strong>Biológico</strong>
+                        </div>
+                    </div>
+
+                    <!-- Pregunta Eval 3 -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-bold text-gray-800 text-sm md:text-base">Pregunta 3: Medidas de Prevención</h4>
+                            <span class="bg-[#1269A8] text-white text-xs px-2 py-0.5 rounded">Análisis de Caso</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">Escribe 3 acciones preventivas concretas que los gobiernos locales deben aplicar para reducir víctimas ante el riesgo de inundaciones por lluvias de invierno.</p>
+                        <button onclick="toggleSolution('sol-ev3')" class="mt-3 bg-[#1269A8] text-white text-xs px-3 py-1.5 rounded-lg hover:bg-[#54887D] transition">
+                            <span id="btn-sol-ev3">Mostrar solución detallada</span>
+                        </button>
+                        <div id="sol-ev3" class="hidden mt-3 p-3 bg-[#F2F5E9] border border-[#54887D] rounded-lg text-xs text-gray-800">
+                            <strong class="text-[#1269A8]">Solución modelo:</strong><br>
+                            1. Mantenimiento y limpieza constante de drenajes fluviales.<br>
+                            2. Prohibición de viviendas en las márgenes o riberas del río (uso del suelo).<br>
+                            3. Sistemas de monitoreo del cauce y alertas tempranas por radio/teléfono.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- PIE DE PAGINA / MARCO DE PIZARRA -->
+        <footer class="bg-[#54887D] text-white text-center py-3 text-xs border-t-2 border-[#F7D615]">
+            <p>© Colegio Montano - Material Educativo Interactivo para Canvas Education</p>
+        </footer>
+    </div>
+
+    <!-- JAVASCRIPT DE INTERACTIVIDAD -->
+    <script>
+        // Función para cambiar de pestañas
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            const sections = ['teoria', 'ejemplos', 'ejercicios', 'reflexion', 'evaluacion'];
+            sections.forEach(id => {
+                document.getElementById('content-' + id).classList.add('hidden');
+                document.getElementById('tab-' + id).classList.remove('active');
+            });
+
+            // Mostrar la pestaña seleccionada
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // Función para alternar visualización de soluciones ocultas
+        function toggleSolution(solId) {
+            const solElem = document.getElementById(solId);
+            const btnElem = document.getElementById('btn-' + solId);
+
+            if (solElem.classList.contains('hidden')) {
+                solElem.classList.remove('hidden');
+                if (btnElem) btnElem.innerText = "Ocultar solución";
+            } else {
+                solElem.classList.add('hidden');
+                if (btnElem) btnElem.innerText = "Mostrar solución";
+            }
+        }
+
+        // Función de Pantalla Completa (Fullscreen API)
+        function toggleFullscreen() {
+            const container = document.getElementById('pizarra-marco');
+            const fsIcon = document.getElementById('fullscreen-icon');
+            const fsText = document.getElementById('fullscreen-text');
+
+            if (!document.fullscreenElement) {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) { /* Safari */
+                    container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) { /* IE11 */
+                    container.msRequestFullscreen();
+                }
+                fsIcon.className = "fa-solid fa-compress";
+                fsText.innerText = " Exit Fullscreen";
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                fsIcon.className = "fa-solid fa-expand";
+                fsText.innerText = "⛶ Pantalla Completa";
+            }
+        }
+    </script>
+</body>
+</html>

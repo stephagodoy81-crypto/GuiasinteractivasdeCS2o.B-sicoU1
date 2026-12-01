@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Estudio Interactiva - Países y Regiones de América</title>
+    <style>
+        /* ==========================================================================
+           MANUAL DE IDENTIDAD VISUAL - COLEGIO MONTANO & ESTILO PIZARRA DIGITAL
+           ========================================================================== */
+        :root {
+            --azul-principal: #1269A8;
+            --amarillo-brillante: #F7D615;
+            --verde-grisaceo: #54887D;
+            --azul-claro: #88B5C7;
+            --verde-oliva: #A6B046;
+            --blanco-suave: #F2F5E9;
+            --blanco-puro: #FFFFFF;
+            --texto-oscuro: #2C3E50;
+            --sombra: 0 8px 24px rgba(18, 105, 168, 0.15);
+            --borde-radio: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #EBF1F5;
+            color: var(--texto-oscuro);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor Principal / Marco de Pizarra */
+        .pizarra-frame {
+            width: 100%;
+            max-width: 1100px;
+            background-color: var(--blanco-suave);
+            border: 6px solid var(--amarillo-brillante);
+            border-radius: var(--borde-radio);
+            box-shadow: var(--sombra);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Encabezado Superior */
+        .pizarra-header {
+            background-color: var(--azul-principal);
+            color: var(--blanco-puro);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid var(--amarillo-brillante);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-brand img {
+            height: 50px;
+            background-color: white;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--blanco-puro);
+        }
+
+        .header-info p {
+            font-size: 0.85rem;
+            color: var(--amarillo-brillante);
+            font-weight: 600;
+        }
+
+        /* Botón Fullscreen */
+        .btn-fullscreen {
+            background-color: var(--amarillo-brillante);
+            color: var(--azul-principal);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-fullscreen:hover {
+            transform: translateY(-2px);
+            background-color: #ffe12b;
+        }
+
+        /* Pestañas de Navegación Horizontal */
+        .nav-tabs {
+            background-color: var(--verde-grisaceo);
+            display: flex;
+            overflow-x: auto;
+            border-bottom: 2px solid var(--azul-principal);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--blanco-puro);
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--blanco-suave);
+            color: var(--azul-principal);
+            font-weight: 700;
+            border-bottom: 4px solid var(--amarillo-brillante);
+        }
+
+        /* Área de Contenido Principal */
+        .pizarra-body {
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 75vh;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Títulos y Subtítulos */
+        h2 {
+            color: var(--azul-principal);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--azul-claro);
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            color: var(--verde-grisaceo);
+            font-size: 1.2rem;
+            margin: 15px 0 10px 0;
+        }
+
+        /* Tarjetas de Contenido y Niveles */
+        .card {
+            background-color: var(--blanco-puro);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-left: 5px solid var(--azul-principal);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-basico { border-left-color: var(--verde-oliva); }
+        .card-intermedio { border-left-color: var(--azul-claro); }
+        .card-avanzado { border-left-color: var(--azul-principal); }
+
+        /* Etiquetas (Badges) */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-basico { background-color: var(--verde-oliva); }
+        .badge-intermedio { background-color: var(--azul-claro); color: var(--texto-oscuro); }
+        .badge-avanzado { background-color: var(--azul-principal); }
+
+        /* Botón Desplegable de Soluciones */
+        .btn-solucion {
+            background-color: var(--azul-principal);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-solucion:hover {
+            background-color: #0d4e7e;
+        }
+
+        .solucion-box {
+            display: none;
+            background-color: #EBF5F9;
+            border: 1px dashed var(--azul-claro);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Elementos Teóricos */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .region-box {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--azul-claro);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .region-box h4 {
+            color: var(--azul-principal);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-top: 5px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .highlight {
+            background-color: rgba(247, 214, 21, 0.25);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Estilo Responsive */
+        @media (max-width: 600px) {
+            .pizarra-header { flex-direction: column; align-items: flex-start; }
+            .btn-fullscreen { align-self: flex-end; }
+            .nav-tabs { justify-content: flex-start; }
+            .tab-btn { padding: 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pizarra-frame" id="pizarra">
+        <!-- ENCABEZADO INSTITUCIONAL DE LA PIZARRA -->
+        <header class="pizarra-header">
+            <div class="header-brand">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Colegio Montano Logo">
+                <div class="header-info">
+                    <h1>Países y Regiones de América</h1>
+                    <p>Segundo Básico | Prof. Stephany Godoy</p>
+                </div>
+            </div>
+            <button class="btn-fullscreen" onclick="toggleFullscreen()">
+                ⛶ Pantalla Completa
+            </button>
+        </header>
+
+        <!-- NAVEGACIÓN HORIZONTAL POR PESTAÑAS -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('teoria')">📚 Teoría</button>
+            <button class="tab-btn" onclick="switchTab('ejemplos')">💡 Ejemplos Resueltos</button>
+            <button class="tab-btn" onclick="switchTab('ejercicios')">✏️ Ejercicios Prácticos</button>
+            <button class="tab-btn" onclick="switchTab('reflexion')">🤔 Reflexión Crítica</button>
+            <button class="tab-btn" onclick="switchTab('evaluacion')">📝 Evaluación Formativa</button>
+        </nav>
+
+        <!-- LIENZO Y CONTENIDO PRINCIPAL -->
+        <main class="pizarra-body">
+
+            <!-- PESTAÑA 1: TEORÍA -->
+            <section id="teoria" class="tab-content active">
+                <h2>El Continente Americano</h2>
+                <p>El continente americano es el <span class="highlight">segundo más grande del mundo</span>, con una superficie aproximada de <strong>42.55 millones de km²</strong> (28.4% de la superficie emergida de la Tierra). Está situado completamente en el hemisferio occidental.</p>
+                
+                <p><strong>Límites Geográficos:</strong> Extensión de norte a sur desde el Océano Glacial Ártico hasta el Cabo de Hornos y Tierra del Fuego. Flanqueado al este por el <strong>Océano Atlántico</strong> y al oeste por el <strong>Océano Pacífico</strong>.</p>
+                
+                <p><strong>Población y Cultura:</strong> Cuenta con aproximadamente <strong>1,000 millones de habitantes</strong>. Es caracterizado por su alta diversidad cultural e indígena, albergando cerca de 1,500 idiomas originarios junto a las lenguas dominantes: español, inglés y portugués.</p>
+
+                <h3>División Político-Territorial (35 Países en 4 Regiones)</h3>
+                <div class="grid-2">
+                    <div class="region-box">
+                        <h4>América del Norte <span class="badge badge-basico">3 Países</span></h4>
+                        <p>Gran variedad climática y paisajes extensos (Rocosas, Misisipi, Gran Cañón).</p>
+                        <ul>
+                            <li>Canadá</li>
+                            <li>Estados Unidos de América</li>
+                            <li>México</li>
+                        </ul>
+                    </div>
+
+                    <div class="region-box">
+                        <h4>América Central <span class="badge badge-basico">7 Países</span></h4>
+                        <p>Ubicada en zona tropical; húmeda y calurosa con gran biodiversidad costera.</p>
+                        <ul>
+                            <li>Belice, Costa Rica, El Salvador</li>
+                            <li>Guatemala, Honduras, Nicaragua, Panamá</li>
+                        </ul>
+                    </div>
+
+                    <div class="region-box">
+                        <h4>El Caribe <span class="badge badge-basico">13 Países</span></h4>
+                        <p>Región insular dividida en Antillas Mayores, Antillas Menores y Las Bahamas.</p>
+                        <ul>
+                            <li>Antigua y Barbuda, Bahamas, Barbados, Cuba, Dominica, Granada, Haití, Jamaica, Rep. Dominicana, San Cristóbal y Nieves, Santa Lucía, San Vicente y las Granadinas, Trinidad y Tobago.</li>
+                        </ul>
+                    </div>
+
+                    <div class="region-box">
+                        <h4>América del Sur <span class="badge badge-basico">12 Países</span></h4>
+                        <p>Contraste de ecosistemas con la Cordillera de los Andes y la Selva Amazónica.</p>
+                        <ul>
+                            <li>Argentina, Bolivia, Brasil, Chile, Colombia, Ecuador, Guyana, Paraguay, Perú, Surinam, Uruguay, Venezuela.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: EJEMPLOS RESUELTOS -->
+            <section id="ejemplos" class="tab-content">
+                <h2>Ejemplos Resueltos (15 Casos de Estudio)</h2>
+
+                <h3>🟢 Nivel Básico (Reconocimiento Directo)</h3>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 1</span>
+                    <p><strong>Pregunta:</strong> ¿Cuántos países independientes integran en total el continente americano?</p>
+                    <p><strong>Respuesta Resuelta:</strong> El continente americano está compuesto por un total de <span class="highlight">35 países independientes</span>.</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 2</span>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la región geográfica que cuenta con el menor número de países?</p>
+                    <p><strong>Respuesta Resuelta:</strong> <span class="highlight">América del Norte</span>, conformada únicamente por 3 países (Canadá, EE. UU. y México).</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 3</span>
+                    <p><strong>Pregunta:</strong> ¿Qué océano limita a América en su costa occidental (oeste)?</p>
+                    <p><strong>Respuesta Resuelta:</strong> El <span class="highlight">Océano Pacífico</span>.</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 4</span>
+                    <p><strong>Pregunta:</strong> ¿Menciona 3 países pertenecientes a América Central?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Guatemala, Costa Rica y Panamá (o cualquiera de los 7 de la región).</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 5</span>
+                    <p><strong>Pregunta:</strong> ¿A qué subgrupo insular pertenecen Cuba, Jamaica y Puerto Rico?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Pertenecen a las <span class="highlight">Antillas Mayores</span> en la región del Caribe.</p>
+                </div>
+
+                <h3>🔵 Nivel Intermedio (Análisis Geográfico Regional)</h3>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 6</span>
+                    <p><strong>Pregunta:</strong> ¿Por qué a la Amazonía sudamericana se le atribuye un valor geográfico global?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Porque alberga la selva tropical más extensa del planeta, considerada el "pulmón del mundo" por su producción de oxígeno y absorción de carbono.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 7</span>
+                    <p><strong>Pregunta:</strong> ¿Qué diferencia territorial existe entre el Istmo de Panamá y las Antillas Menores?</p>
+                    <p><strong>Respuesta Resuelta:</strong> El Istmo de Panamá es una franja continental estrecha que une dos masas de tierra (América del Norte/Central con el Sur), mientras que las Antillas Menores son un arco de islas pequeñas en el Caribe.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 8</span>
+                    <p><strong>Pregunta:</strong> Si un barco navega desde Argentina hacia el norte por el océano oriental de América, ¿qué océano está cruzando?</p>
+                    <p><strong>Respuesta Resuelta:</strong> El <span class="highlight">Océano Atlántico</span>.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 9</span>
+                    <p><strong>Pregunta:</strong> ¿Qué porcentaje de la población mundial vive en América según los datos estudiados?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Aproximadamente el <span class="highlight">12.5%</span> (1,000 millones de habitantes de un total global).</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 10</span>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la columna vertebral montañosa que recorre de norte a sur a América del Sur?</p>
+                    <p><strong>Respuesta Resuelta:</strong> La <span class="highlight">Cordillera de los Andes</span>.</p>
+                </div>
+
+                <h3>🔴 Nivel Avanzado (Integración y Multicriterio)</h3>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 11</span>
+                    <p><strong>Pregunta:</strong> Analiza la distribución de los 35 países de América según la cantidad de naciones por región de menor a mayor.</p>
+                    <p><strong>Respuesta Resuelta:</strong> 1. América del Norte (3) ➔ 2. América Central (7) ➔ 3. América del Sur (12) ➔ 4. El Caribe (13).</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 12</span>
+                    <p><strong>Pregunta:</strong> Si un vuelo parte de México con destino a Chile, ¿qué regiones continentales atraviesa en su trayecto en línea recta?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Inicia en América del Norte (México), cruza América Central y finaliza en América del Sur (Chile).</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 13</span>
+                    <p><strong>Pregunta:</strong> ¿Cómo influye la ubicación latitudinal extrema de América (del Ártico al Cabo de Hornos) en sus climas?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Produce una diversidad climática completa: climas polares en los extremos, templados en las latitudes medias y tropicales/ecuatoriales en el centro.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 14</span>
+                    <p><strong>Pregunta:</strong> Relaciona el impacto lingüístico de la colonización con la preservación del patrimonio indígena actual.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Las lenguas dominantes (español, inglés, portugués) desplazan a las 1,500 lenguas indígenas existentes, colocando a muchas de estas últimas en peligro de extinción.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 15</span>
+                    <p><strong>Pregunta:</strong> Justifica por qué las Bahamas se consideran sociocultural y regionalmente dentro del Caribe aunque geográficamente se ubiquen totalmente en el Océano Atlántico.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Por su cercanía histórica, características insulares y fuertes vínculos culturales y económicos con la comunidad del Caribe.</p>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 3: EJERCICIOS PRÁCTICOS -->
+            <section id="ejercicios" class="tab-content">
+                <h2>Ejercicios Prácticos (15 Actividades de Aplicación)</h2>
+
+                <h3>🟢 Nivel Básico</h3>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 1</span>
+                    <p>Identifica la región a la que pertenece cada uno de estos países: Bolivia, Canadá, Honduras y Haití.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex1')">Mostrar solución</button>
+                    <div id="ex1" class="solucion-box">
+                        <strong>Solución:</strong> Bolivia ➔ América del Sur | Canadá ➔ América del Norte | Honduras ➔ América Central | Haití ➔ El Caribe.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 2</span>
+                    <p>¿Qué porcentaje del total de la tierra emergida representa la superficie de América?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex2')">Mostrar solución</button>
+                    <div id="ex2" class="solucion-box">
+                        <strong>Solución:</strong> Representa el <strong>28.4%</strong> de la superficie emergida de la Tierra.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 3</span>
+                    <p>Nombra los dos países sudamericanos con los que limita el extremo sur de América (Tierra del Fuego/Cabo de Hornos).</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex3')">Mostrar solución</button>
+                    <div id="ex3" class="solucion-box">
+                        <strong>Solución:</strong> Chile y Argentina.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 4</span>
+                    <p>Menciona las 3 subdivisiones principales de las islas de la región del Caribe.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex4')">Mostrar solución</button>
+                    <div id="ex4" class="solucion-box">
+                        <strong>Solución:</strong> 1. Las Antillas Mayores, 2. Las Antillas Menores, 3. Las Bahamas.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 5</span>
+                    <p>¿Cuántos países conforman la región de América Central?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex5')">Mostrar solución</button>
+                    <div id="ex5" class="solucion-box">
+                        <strong>Solución:</strong> Está conformada por <strong>7 países</strong>.
+                    </div>
+                </div>
+
+                <h3>🔵 Nivel Intermedio</h3>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 6</span>
+                    <p>Un viajero visita Guatemala, Costa Rica, Jamaica y Perú. ¿A cuántas regiones distintas de América viajó?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex6')">Mostrar solución</button>
+                    <div id="ex6" class="solucion-box">
+                        <strong>Solución:</strong> Viajó a 3 regiones distintas: América Central (Guatemala, Costa Rica), El Caribe (Jamaica) y América del Sur (Perú).
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 7</span>
+                    <p>Clasifica los siguientes accidentes geográficos según su región correspondiente: Gran Cañón del Colorado, Selva Amazónica, Cordillera de los Andes, Río Misisipi.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex7')">Mostrar solución</button>
+                    <div id="ex7" class="solucion-box">
+                        <strong>Solución:</strong><br>
+                        - América del Norte: Gran Cañón del Colorado, Río Misisipi.<br>
+                        - América del Sur: Selva Amazónica, Cordillera de los Andes.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 8</span>
+                    <p>Calcula la suma total de países si unimos las regiones de América Central y América del Sur.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex8')">Mostrar solución</button>
+                    <div id="ex8" class="solucion-box">
+                        <strong>Solución:</strong> 7 países (América Central) + 12 países (América del Sur) = <strong>19 países en total</strong>.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 9</span>
+                    <p>Menciona las tres lenguas coloniales europeas dominantes que se hablan principalmente en el continente.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex9')">Mostrar solución</button>
+                    <div id="ex9" class="solucion-box">
+                        <strong>Solución:</strong> El español, el inglés y el portugués.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 10</span>
+                    <p>¿Qué isla caribeña destaca por estar compartida por dos países independientes y cuáles son esos países?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex10')">Mostrar solución</button>
+                    <div id="ex10" class="solucion-box">
+                        <strong>Solución:</strong> La Española, compartida por <strong>Haití</strong> y la <strong>República Dominicana</strong>.
+                    </div>
+                </div>
+
+                <h3>🔴 Nivel Avanzado</h3>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 11</span>
+                    <p>Si México dejara de incluirse en América del Norte y pasara formalmente a América Central, ¿cómo cambiaría el número de países de ambas regiones?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex11')">Mostrar solución</button>
+                    <div id="ex11" class="solucion-box">
+                        <strong>Solución:</strong> América del Norte pasaría de 3 a 2 países (Canadá y EE. UU.) y América Central pasaría de 7 a 8 países. El total continental seguiría siendo 35.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 12</span>
+                    <p>Explica la relación entre la biodiversidad de América Central y su posición geográfica tropical e istmica.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex12')">Mostrar solución</button>
+                    <div id="ex12" class="solucion-box">
+                        <strong>Solución:</strong> Al ubicarse en la zona tropical recibe alta radiación y humedad. Además, al actuar como un "puente" o istmo entre dos grandes masas continentales, facilita el tránsito y mezcla de especies del norte y del sur.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 13</span>
+                    <p>Identifica el país sudamericano que posee mayor superficie forestal tropical y explica su importancia en la región.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex13')">Mostrar solución</button>
+                    <div id="ex13" class="solucion-box">
+                        <strong>Solución:</strong> Brasil (alberga la mayor parte de la Selva Amazónica), vital para la regulación del clima y la conservación del agua dulce mundial.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 14</span>
+                    <p>Demuestra matemáticamente qué porcentaje de los 35 países americanos representan los países pertenecientes al Caribe.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex14')">Mostrar solución</button>
+                    <div id="ex14" class="solucion-box">
+                        <strong>Solución:</strong> (13 países del Caribe / 35 países totales) × 100 = <strong>37.14%</strong> del total de países continentales.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 15</span>
+                    <p>Determina la diferencia de densidad poblacional o lingüística que origina la presencia de 1,500 lenguas originarias amenazadas frente a 3 lenguas europeas dominantes.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex15')">Mostrar solución</button>
+                    <div id="ex15" class="solucion-box">
+                        <strong>Solución:</strong> Muestra un fenómeno de asimetría cultural: a pesar de que la inmensa mayoría de variedad de lenguas es originaria (1,500), la abrumadora mayoría de la población habla solo 3 idiomas dominantes debido a procesos coloniales y de globalización.
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: PREGUNTAS DE REFLEXIÓN CRÍTICA -->
+            <section id="reflexion" class="tab-content">
+                <h2>Preguntas de Reflexión Crítica</h2>
+                <div class="card">
+                    <h3>🧠 1. Diversidad vs. Vulnerabilidad Lingüística</h3>
+                    <p>Sabiendo que existen alrededor de 1,500 lenguas indígenas en América y que muchas están en peligro de extinción, ¿qué acciones concretas pueden tomar las escuelas y gobiernos para preservar este patrimonio intangible?</p>
+                </div>
+                <div class="card">
+                    <h3>🌎 2. Importancia Geopolítica de los Istmos y Canales</h3>
+                    <p>América Central actúa como un puente biológico y comercial entre dos grandes masas de tierra y dos océanos. ¿Qué ventajas y desventajas tiene esta ubicación estratégica para los países centroamericanos?</p>
+                </div>
+                <div class="card">
+                    <h3>🌿 3. Responsabilidad Ecológica Compartida</h3>
+                    <p>La Selva Amazónica se ubica en América del Sur pero es vital para el equilibrio climático de todo el planeta. ¿Deberían otros países del mundo contribuir económicamente a su conservación? Justifica tu respuesta.</p>
+                </div>
+                <div class="card">
+                    <h3>🏝️ 4. Vulnerabilidad Climática en la Región del Caribe</h3>
+                    <p>Debido a su geografía de pequeñas islas y clima tropical, la región del Caribe es altamente vulnerable a fenómenos meteorológicos como huracanes. ¿Cómo afecta esto al desarrollo económico y social de sus 13 países?</p>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 5: EVALUACIÓN FORMATIVA -->
+            <section id="evaluacion" class="tab-content">
+                <h2>Evaluación Formativa</h2>
+                <p>Responde las siguientes preguntas en tu cuaderno o ficha de trabajo. Luego, verifica tus respuestas con el botón interactivo.</p>
+
+                <div class="card">
+                    <p><strong>1. ¿Cuáles son los límites geográficos de América por el Norte, Sur, Este y Oeste?</strong></p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev1')">Mostrar solución</button>
+                    <div id="ev1" class="solucion-box">
+                        - Norte: Océano Glacial Ártico.<br>
+                        - Sur: Cabo de Hornos y Tierra del Fuego.<br>
+                        - Este: Océano Atlántico.<br>
+                        - Oeste: Océano Pacífico.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>2. Completa la tabla de regiones y cantidad de países independientes:</strong></p>
+                    <p>- América del Norte: ___ | - América Central: ___<br>- El Caribe: ___ | - América del Sur: ___</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev2')">Mostrar solución</button>
+                    <div id="ev2" class="solucion-box">
+                        América del Norte (3), América Central (7), El Caribe (13), América del Sur (12). Total = 35 países.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>3. Relaciona el elemento con su región correspondiente:</strong><br>
+                    a) Río Misisipi &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp; ) América del Sur<br>
+                    b) Antillas Mayores &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp; ) América del Norte<br>
+                    c) Selva Amazónica &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp; ) El Caribe</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev3')">Mostrar solución</button>
+                    <div id="ev3" class="solucion-box">
+                        ( c ) América del Sur<br>
+                        ( a ) América del Norte<br>
+                        ( b ) El Caribe
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>4. Pregunta de aplicación: ¿Por qué América Central presenta climas cálidos y húmedos en la mayor parte de su territorio?</strong></p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev4')">Mostrar solución</button>
+                    <div id="ev4" class="solucion-box">
+                        Porque se ubica en la <strong>zona intertropical</strong> del planeta, flanqueada por las costas del Pacífico y el Caribe, lo que genera alta radiación solar y abundante humedad costera.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- SCRIPTS DE INTERACTIVIDAD (FULLSCREEN Y PESTAÑAS) -->
+    <script>
+        // Función para cambiar de pestaña
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Desactivar todos los botones de pestaña
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Activar la pestaña y el botón seleccionado
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Función para alternar la visibilidad de soluciones
+        function toggleSolution(id) {
+            const box = document.getElementById(id);
+            const btn = box.previousElementSibling;
+
+            if (box.style.display === "block") {
+                box.style.display = "none";
+                btn.textContent = "Mostrar solución";
+                btn.style.backgroundColor = "#1269A8";
+            } else {
+                box.style.display = "block";
+                btn.textContent = "Ocultar solución";
+                btn.style.backgroundColor = "#54887D";
+            }
+        }
+
+        // Función para activar / desactivar pantalla completa
+        function toggleFullscreen() {
+            const elem = document.getElementById('pizarra');
+
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { /* Safari */
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { /* IE11 */
+                    elem.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

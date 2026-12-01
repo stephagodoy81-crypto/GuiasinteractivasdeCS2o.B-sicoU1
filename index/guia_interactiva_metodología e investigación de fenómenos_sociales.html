@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Estudio: Fenómenos Sociales e Investigación - Colegio Montano</title>
+    <style>
+        :root {
+            --azul-principal: #1269A8;
+            --amarillo-brillante: #F7D615;
+            --verde-grisaceo: #54887D;
+            --azul-claro: #88B5C7;
+            --verde-oliva: #A6B046;
+            --blanco-suave: #F2F5E9;
+            --texto-oscuro: #2C3E50;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #E8ECEF;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Contenedor Principal de la Pizarra Digital */
+        .pizarra-container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: var(--blanco-suave);
+            border: 6px solid var(--amarillo-brillante);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Encabezado Institucional */
+        .pizarra-header {
+            background-color: var(--azul-principal);
+            color: var(--blanco);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--verde-grisaceo);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-montano {
+            height: 48px;
+            background: white;
+            padding: 3px;
+            border-radius: 6px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--blanco);
+        }
+
+        .header-titles h2 {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--amarillo-brillante);
+        }
+
+        .fullscreen-btn {
+            background-color: var(--amarillo-brillante);
+            color: var(--azul-principal);
+            border: none;
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .fullscreen-btn:hover {
+            background-color: #e0c10d;
+            transform: scale(1.03);
+        }
+
+        /* Menú Nivel Superior (Pestañas) */
+        .nav-tabs {
+            display: flex;
+            background-color: var(--verde-grisaceo);
+            overflow-x: auto;
+            border-bottom: 2px solid var(--azul-principal);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--blanco);
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.3s;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--azul-principal);
+            color: var(--amarillo-brillante);
+            border-bottom: 4px solid var(--amarillo-brillante);
+        }
+
+        /* Lienzo de Trabajo */
+        .pizarra-body {
+            padding: 25px;
+            min-height: 500px;
+            overflow-y: auto;
+            color: var(--texto-oscuro);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sub-pestañas para Ejemplos y Ejercicios */
+        .sub-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .sub-btn {
+            background-color: var(--azul-claro);
+            color: var(--texto-oscuro);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .sub-btn.active {
+            background-color: var(--verde-oliva);
+            color: var(--blanco);
+        }
+
+        /* Tarjetas de Contenido */
+        .card {
+            background-color: var(--blanco);
+            border: 2px solid var(--azul-claro);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: var(--azul-principal);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .badge-basico { background-color: var(--verde-oliva); }
+        .badge-intermedio { background-color: var(--azul-principal); }
+        .badge-avanzado { background-color: #D9534F; }
+
+        /* Estilo Solución Oculta */
+        .solution-btn {
+            background-color: var(--verde-grisaceo);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .solution-btn:hover {
+            background-color: var(--azul-principal);
+        }
+
+        .solution-box {
+            display: none;
+            background-color: #EBF3F6;
+            border-left: 4px solid var(--verde-oliva);
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* Elementos Teóricos */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .diagram-box {
+            background-color: #EBF3F6;
+            border: 2px dashed var(--azul-principal);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .diagram-box h4 {
+            color: var(--verde-grisaceo);
+            margin-bottom: 8px;
+        }
+
+        .footer-banner {
+            background-color: var(--azul-principal);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 0.8rem;
+            border-top: 2px solid var(--amarillo-brillante);
+        }
+
+        /* Adaptación Móvil */
+        @media (max-width: 600px) {
+            .pizarra-header { flex-direction: column; gap: 10px; text-align: center; }
+            .brand-container { flex-direction: column; }
+            .nav-tabs { flex-direction: column; }
+            .tab-btn { border-bottom: 1px solid rgba(255,255,255,0.2); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="pizarra-container" id="pizarra">
+    <!-- Encabezado Institucional -->
+    <header class="pizarra-header">
+        <div class="brand-container">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Colegio Montano" class="logo-montano">
+            <div class="header-titles">
+                <h1>Guía Interactiva: Fenómenos e Investigación Social</h1>
+                <h2>Ciencias Sociales • Nivel Secundario / Bachillerato</h2>
+            </div>
+        </div>
+        <button class="fullscreen-btn" onclick="toggleFullscreen()">
+            <span>⛶</span> Pantalla Completa
+        </button>
+    </header>
+
+    <!-- Pestañas de Navegación Principal -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('teoria')">1. Teoría Completa</button>
+        <button class="tab-btn" onclick="switchTab('ejemplos')">2. Ejemplos Resueltos</button>
+        <button class="tab-btn" onclick="switchTab('ejercicios')">3. Ejercicios Prácticos</button>
+        <button class="tab-btn" onclick="switchTab('reflexion')">4. Reflexión Crítica</button>
+        <button class="tab-btn" onclick="switchTab('evaluacion')">5. Evaluación Formativa</button>
+    </nav>
+
+    <!-- Cuerpo / Lienzo de Trabajo -->
+    <main class="pizarra-body">
+        
+        <!-- SECCIÓN 1: TEORÍA COMPLETA -->
+        <section id="teoria" class="tab-content active">
+            <div class="card">
+                <h3>¿Qué son los Fenómenos Sociales?</h3>
+                <p>Los <strong>fenómenos sociales</strong> son aquellos eventos, tendencias o reacciones que ocurren dentro de una sociedad y que se evidencian a través de la <strong>modificación de la conducta colectiva</strong> de un grupo representativo o de la sociedad entera. Reflejan el modo específico en que una comunidad organiza y gestiona las condiciones objetivas y subjetivas de vida, frecuentemente para propiciar un cambio.</p>
+                
+                <h4 style="margin-top: 12px; color: var(--verde-grisaceo);">Características Principales:</h4>
+                <ul>
+                    <li><strong>Acciones Colectivas:</strong> Son gestos, tendencias o comportamientos grupales.</li>
+                    <li><strong>Dependencia Contextual:</strong> Están ligados estrechamente a su contexto histórico y cultural.</li>
+                    <li><strong>Irrupción Cotidiana:</strong> Pueden irrumpir abruptamente en la vida social.</li>
+                    <li><strong>Subjetividad y Relatividad:</strong> Dependen de la visión y del pensamiento del colectivo.</li>
+                    <li><strong>Imaginario Social:</strong> Responden a cómo la sociedad se representa o relata a sí misma.</li>
+                    <li><strong>Disrupción Normativa:</strong> Suelen ir en contra o apartarse de las normas establecidas.</li>
+                </ul>
+
+                <h4 style="margin-top: 12px; color: var(--verde-grisaceo);">Ejemplos Actuales:</h4>
+                <p>Migraciones masivas (ej. migración venezolana de casi 8 millones entre 2017 y 2024), ascenso de partidos ultraconservadores en Europa, polarización política (ej. en EEUU desde el gobierno de D. Trump), crecimiento del movimiento evangélico en América Latina, África y Asia, y la contracción demográfica por baja natalidad en China.</p>
+            </div>
+
+            <div class="diagram-box">
+                <h4>1. Proceso de Investigación Social</h4>
+                <ol>
+                    <li><strong>Identificación y Formulación del Problema:</strong> Etapa inicial de delimitación del tema objeto de estudio.</li>
+                    <li><strong>Revisión de Literatura y Definición de Hipótesis:</strong> Etapa intermedia para sustentar teóricamente la investigación y definir explicaciones tentativas.</li>
+                    <li><strong>Selección de Metodología:</strong> Elección de enfoques, métodos, diseño y técnicas acordes al problema.</li>
+                    <li><strong>Recolección y Análisis de Datos:</strong> Aplicación de instrumentos para obtener resultados y llegar a conclusiones.</li>
+                </ol>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>2. Conceptualización y Tipología de Variables</h3>
+                    <p>Una <strong>variable</strong> es cualquier propiedad que varía y es susceptible de medirse u observarse.</p>
+                    <ul>
+                        <li><strong>Por su naturaleza:</strong>
+                            <ul>
+                                <li><em>Cualitativas:</em> Describen cualidades o atributos no cuantificables numéricamente (ej. religión, estado civil).</li>
+                                <li><em>Cuantitativas:</em> Miden cantidades numéricas (ej. edad, ingresos, horas de uso de internet).</li>
+                            </ul>
+                        </li>
+                        <li><strong>Por su función o rol:</strong>
+                            <ul>
+                                <li><em>Independiente (VI):</em> Funciona como la causa o variable explicativa.</li>
+                                <li><em>Dependiente (VD):</em> Representa el efecto o resultado medido.</li>
+                                <li><em>Interviniente:</em> Elemento que altera, modifica o media la relación entre VI y VD.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>3. Operacionalización de Variables</h3>
+                    <p>Es el proceso de transformar conceptos abstractos en términos concretos y medibles mediante:</p>
+                    <ol>
+                        <li><strong>Definición de Indicadores:</strong> Propiedades observables y concretas.</li>
+                        <li><strong>Selección Representativa:</strong> Escoger el conjunto de indicadores más pertinente.</li>
+                        <li><strong>Creación de Índices o Escalas:</strong> Construcción de mediciones integradas (ej. Escala Likert, Índices de Desarrollo) que aseguren validez y fiabilidad.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>4. Niveles de Profundidad en la Investigación</h3>
+                    <ul>
+                        <li><strong>Exploratorios:</strong> Primer acercamiento a un fenómeno nuevo o poco estudiado para formular hipótesis preliminares.</li>
+                        <li><strong>Descriptivos:</strong> Especifican las características, propiedades y distribución de fenómenos en una población.</li>
+                        <li><strong>Correlacionales:</strong> Evalúan la relación o grado de asociación existente entre dos o más variables.</li>
+                        <li><strong>Explicativos:</strong> Buscan determinar las relaciones de causa y efecto (por qué ocurren los fenómenos).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>5. Instrumentos y Técnicas de Recolección</h3>
+                    <ul>
+                        <li><strong>Cualitativos:</strong> Observación participante, entrevistas en profundidad y grupos focales (para comprender vivencias y percepciones profundas).</li>
+                        <li><strong>Cuantitativos:</strong> Encuestas estructuradas, cuestionarios cerrados y diseños experimentales (para análisis numérico y estadístico).</li>
+                        <li><strong>Criterios Clave:</strong> Es fundamental evaluar la <strong>validez</strong> (que el instrumento mida lo que realmente pretende medir) y la <strong>fiabilidad</strong> (que arroje resultados consistentes en condiciones idénticas).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: EJEMPLOS RESUELTOS -->
+        <section id="ejemplos" class="tab-content">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="filterLevel('ejemplos', 'basico')">Básico (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejemplos', 'intermedio')">Intermedio (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejemplos', 'avanzado')">Avanzado (5)</button>
+            </div>
+
+            <!-- Nivel Básico -->
+            <div class="ejemplos-basico lvl-group">
+                <div class="card">
+                    <span class="badge badge-basico">Básico 1</span>
+                    <h3>Reconocimiento de Fenómeno Social</h3>
+                    <p><strong>Caso:</strong> La adopción masiva de la vestimenta urbana por jóvenes rurales a través de tendencias de internet.</p>
+                    <p><strong>Análisis:</strong> Es un fenómeno social cultural; irrumpe en la tradición cotidiana, altera la conducta colectiva y responde al imaginario de los medios digitales.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 2</span>
+                    <h3>Clasificación de Variable Cualitativa</h3>
+                    <p><strong>Variable:</strong> "Religión o filiación espiritual practicada" (Evangélica, Católica, Ninguna, Otra).</p>
+                    <p><strong>Análisis:</strong> Cualitativa nominal; describe una categoría cualitativa que no admite ordenamiento ni cuantificación numérica directa.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 3</span>
+                    <h3>Clasificación de Variable Cuantitativa</h3>
+                    <p><strong>Variable:</strong> "Cantidad de migrantes que salieron de Venezuela entre 2017 y 2024".</p>
+                    <p><strong>Análisis:</strong> Cuantitativa discreta; representa una cifra o conteo numérico real (aprox. 8 millones).</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 4</span>
+                    <h3>Instrumento Cualitativo Básico</h3>
+                    <p><strong>Objetivo:</strong> Conocer los motivos subjetivos de la baja participación en elecciones locales.</p>
+                    <p><strong>Técnica:</strong> Entrevista en profundidad, para captar el sentir, el descontento y las percepciones individuales.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Básico 5</span>
+                    <h3>Nivel de Profundidad Exploratorio</h3>
+                    <p><strong>Caso:</strong> Investigar las consecuencias de una nueva tendencia de consumo en una comunidad aislada.</p>
+                    <p><strong>Análisis:</strong> Alcance exploratorio por ser un fenómeno reciente sobre el cual existe escasa literatura científica previas.</p>
+                </div>
+            </div>
+
+            <!-- Nivel Intermedio -->
+            <div class="ejemplos-intermedio lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 1</span>
+                    <h3>Identificación de Roles de Variable</h3>
+                    <p><strong>Hipótesis:</strong> "El aumento de la polarización política (VI) genera un incremento en la violencia discursiva en redes sociales (VD)."</p>
+                    <p><strong>Análisis:</strong> VI = Polarización política (Causa). VD = Violencia discursiva en redes sociales (Efecto medido).</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 2</span>
+                    <h3>Operacionalización de Variable Abstracta</h3>
+                    <p><strong>Variable:</strong> "Participación Ciudadana".</p>
+                    <p><strong>Indicadores:</strong> 1) Porcentaje de asistencia a votaciones. 2) Pertenencia a comités vecinales. 3) Frecuencia de firmas en peticiones comunitarias.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 3</span>
+                    <h3>Identificación de Variable Interviniente</h3>
+                    <p><strong>Relación:</strong> Las campañas educativas (VI) aumentan el reciclaje en los hogares (VD). El <em>nivel socioeconómico</em> o la <em>disponibilidad de contenedores de basura</em> actúa como variable interviniente modificando la relación.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 4</span>
+                    <h3>Estudio Correlacional</h3>
+                    <p><strong>Investigación:</strong> Evaluar si existe asociación entre la tasa de desempleo y el crecimiento de la feligresía en iglesias locales.</p>
+                    <p><strong>Análisis:</strong> Alcance correlacional; mide cómo se comportan conjuntamente dos variables sin necesariamente probar que una sea la causa única de la otra.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Intermedio 5</span>
+                    <h3>Diseño de Cuestionario Cuantitativo</h3>
+                    <p><strong>Objetivo:</strong> Medir el grado de acuerdo sobre las políticas de control de natalidad.</p>
+                    <p><strong>Herramienta:</strong> Encuesta estructurada con escala tipo Likert (1: Totalmente en desacuerdo a 5: Totalmente de acuerdo).</p>
+                </div>
+            </div>
+
+            <!-- Nivel Avanzado -->
+            <div class="ejemplos-avanzado lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 1</span>
+                    <h3>Metodología Mixta en Fenómenos Complejos</h3>
+                    <p><strong>Estudio:</strong> La baja natalidad y envejecimiento poblacional en China.</p>
+                    <p><strong>Estrategia:</strong> Cuantitativo para analizar estadísticas censales demográficas + Cualitativo con Grupos Focales a parejas jóvenes sobre costo de vida y crianza.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 2</span>
+                    <h3>Construcción de Índices e Indicadores</h3>
+                    <p><strong>Concepto:</strong> "Desintegración del Imaginario Social".</p>
+                    <p><strong>Operacionalización:</strong> Dimensiones: Confianza Institucional y Pertenencia Cultural. Indicadores: Grado de credibilidad en leyes (1-5) y tasa de migración juvenil. Índice: Promedio ponderado de cohesión social.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 3</span>
+                    <h3>Evaluación de Validez y Fiabilidad</h3>
+                    <p><strong>Problema:</strong> Un cuestionario sobre discriminación laboral arroja respuestas variables al repetirlo en la misma muestra.</p>
+                    <p><strong>Análisis Técnico:</strong> Falta de fiabilidad (poca consistencia). Se requiere realizar prueba piloto y medir consistencia interna (Alfa de Cronbach > 0.70).</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 4</span>
+                    <h3>Control de Sesgos en Observación Participante</h3>
+                    <p><strong>Caso:</strong> Investigar las dinámicas internas de protestas de huelguistas sin alterar la conducta de los participantes.</p>
+                    <p><strong>Estrategia:</strong> Inmersión prolongada y neutralidad activa para minimizar la reactividad (Efecto Hawthorne) de los sujetos observados.</p>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Avanzado 5</span>
+                    <h3>Análisis Explicativo Multinivel</h3>
+                    <p><strong>Fenómeno:</strong> Ascenso de fuerzas ultraconservadoras en regiones europeas.</p>
+                    <p><strong>Modelo:</strong> Asocia la Variable Independiente Económica (inflación) y la VI Cultural (miedo a la pérdida de identidad) controlada por la Variable Interviniente Demográfica (nivel educativo y edad).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: EJERCICIOS PRÁCTICOS -->
+        <section id="ejercicios" class="tab-content">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="filterLevel('ejercicios', 'basico')">Básico (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejercicios', 'intermedio')">Intermedio (5)</button>
+                <button class="sub-btn" onclick="filterLevel('ejercicios', 'avanzado')">Avanzado (5)</button>
+            </div>
+
+            <!-- Ejercicios Básico -->
+            <div class="ejercicios-basico lvl-group">
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 1</span>
+                    <p><strong>Consigna:</strong> Determina si el siguiente evento es un fenómeno social e indica una de sus características: "Las huelgas y protestas masivas de trabajadores exigiendo mejoras salariales."</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e1')">Mostrar solución</button>
+                    <div id="sol-e1" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. <em>¿Es fenómeno social?</em> Sí, modifica la conducta colectiva de un grupo para gestionar sus condiciones de vida y buscar un cambio.<br>
+                        2. <em>Característica:</em> Irrumpe en la rutina cotidiana y se aparta de la norma establecida.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 2</span>
+                    <p><strong>Consigna:</strong> Clasifica las siguientes dos variables según su naturaleza (Cualitativa o Cuantitativa): <br>a) "Nivel de satisfacción con el transporte" (Bajo, Medio, Alto). <br>b) "Número de integrantes en un hogar migrante".</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e2')">Mostrar solución</button>
+                    <div id="sol-e2" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        a) <strong>Cualitativa (Ordinal):</strong> Expresa una cualidad u orden, no un número exacto.<br>
+                        b) <strong>Cuantitativa (Discreta):</strong> Representa una cantidad numérica contable.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 3</span>
+                    <p><strong>Consigna:</strong> ¿Cuál es el primer paso en la estructura de un proceso de investigación social?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e3')">Mostrar solución</button>
+                    <div id="sol-e3" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        El primer paso es la <strong>Identificación y formulación del problema de estudio</strong>.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 4</span>
+                    <p><strong>Consigna:</strong> Si buscas medir numéricamente la proporción de jóvenes de un colegio que usan una nueva red social, ¿qué método (Cualitativo o Cuantitativo) debes emplear?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e4')">Mostrar solución</button>
+                    <div id="sol-e4" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        Debes emplear un método <strong>Cuantitativo</strong> (por ejemplo, una encuesta estructurada) para obtener datos numéricos y estadísticos.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-basico">Ejercicio 5</span>
+                    <p><strong>Consigna:</strong> Un investigador quiere describir las edades y géneros de los participantes en una marcha comunitaria. ¿Qué tipo de estudio por su profundidad realiza (Exploratorio, Descriptivo o Explicativo)?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e5')">Mostrar solución</button>
+                    <div id="sol-e5" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        Es un estudio <strong>Descriptivo</strong>, pues busca detallar las características y distribución del grupo sin analizar causas aún.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejercicios Intermedio -->
+            <div class="ejercicios-intermedio lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 6</span>
+                    <p><strong>Consigna:</strong> Dada la hipótesis: "A mayor uso de campañas informativas sobre planificación familiar, menor es la tasa de natalidad en jóvenes", identifica la Variable Independiente (VI) y la Variable Dependiente (VD).</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e6')">Mostrar solución</button>
+                    <div id="sol-e6" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <strong>Variable Independiente (Causa):</strong> Uso de campañas informativas sobre planificación familiar.<br>
+                        • <strong>Variable Dependiente (Efecto):</strong> Tasa de natalidad en jóvenes.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 7</span>
+                    <p><strong>Consigna:</strong> Plantea 2 indicadores observables concretos para la variable abstracta "Inseguridad Ciudadana".</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e7')">Mostrar solución</button>
+                    <div id="sol-e7" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. <em>Indicador 1:</em> Número de denuncias por robo registradas al mes en el vecindario.<br>
+                        2. <em>Indicador 2:</em> Porcentaje de vecinos que instalan cámaras o alarmas en sus viviendas.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 8</span>
+                    <p><strong>Consigna:</strong> Para estudiar las dinámicas emocionales de las personas en un proceso de emigración, ¿por qué es recomendable elegir entrevistas en profundidad sobre cuestionarios cerrados?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e8')">Mostrar solución</button>
+                    <div id="sol-e8" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        Porque las entrevistas en profundidad (técnica cualitativa) permiten explorar la subjetividad, los sentimientos y las vivencias personales, aspectos que las preguntas cerradas y rígidas de un cuestionario cuantitativo no logran capturar.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 9</span>
+                    <p><strong>Consigna:</strong> Un sociólogo encuentra que a mayor nivel de escolaridad existe mayor hábito de lectura, pero nota que el "ingreso económico familiar" altera este resultado. ¿Qué rol cumple el "ingreso económico"?</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e9')">Mostrar solución</button>
+                    <div id="sol-e9" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        Cumple el rol de <strong>Variable Interviniente</strong>, ya que modifica o condiciona la relación directa entre la escolaridad (VI) y la lectura (VD).
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-intermedio">Ejercicio 10</span>
+                    <p><strong>Consigna:</strong> Explica la diferencia principal entre un estudio Correlacional y uno Explicativo.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e10')">Mostrar solución</button>
+                    <div id="sol-e10" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        El estudio <em>Correlacional</em> analiza si dos o más variables están asociadas o vinculadas entre sí, mientras que el <em>Explicativo</em> busca establecer relaciones de causalidad (por qué y en qué condiciones se produce el fenómeno).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejercicios Avanzado -->
+            <div class="ejercicios-avanzado lvl-group" style="display:none;">
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 11</span>
+                    <p><strong>Consigna:</strong> Diseña una propuesta de operacionalización de la variable "Polarización Política en Redes Sociales", especificando: Dimensión, Indicador y Escala.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e11')">Mostrar solución</button>
+                    <div id="sol-e11" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <strong>Variable:</strong> Polarización Política en Redes Sociales.<br>
+                        • <strong>Dimensión:</strong> Intolerancia Discursiva.<br>
+                        • <strong>Indicador:</strong> Frecuencia de comentarios descalificadores hacia posturas opuestas en X/Facebook.<br>
+                        • <strong>Escala/Índice:</strong> Escala Likert de 1 (Nunca) a 5 (Muy Frecuentemente).
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 12</span>
+                    <p><strong>Consigna:</strong> En el estudio de la disminución de natalidad en China, plantea una hipótesis explicativa que relacione 1 VI, 1 VD y 1 Variable Interviniente.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e12')">Mostrar solución</button>
+                    <div id="sol-e12" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        • <em>Hipótesis:</em> "El elevado costo de la vida urbana (VI) reduce la tasa de natalidad en familias jóvenes (VD), efecto que se acentúa por la alta exigencia del horario laboral (Variable Interviniente)."
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 13</span>
+                    <p><strong>Consigna:</strong> Explora cómo se relaciona el concepto de "imaginario social" con la legitimación de una protesta colectiva.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e13')">Mostrar solución</button>
+                    <div id="sol-e13" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        El imaginario social representa las creencias y relatos compartidos sobre lo que es justo o injusto. Si la sociedad percibe que una ley atenta contra este imaginario, la protesta colectiva se valida y legitima culturalmente, impulsando a la movilización.
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 14</span>
+                    <p><strong>Consigna:</strong> Explica cómo garantizar la validez y fiabilidad al construir un cuestionario cuantitativo para estudiar el abstencionismo electoral.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e14')">Mostrar solución</button>
+                    <div id="sol-e14" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. <strong>Validez:</strong> Consultar con expertos en sociología política para verificar que las preguntas abarquen todas las dimensiones del abstencionismo.<br>
+                        2. <strong>Fiabilidad:</strong> Aplicar una prueba piloto a una muestra reducida para calcular la consistencia interna (vía Alfa de Cronbach).
+                    </div>
+                </div>
+                <div class="card">
+                    <span class="badge badge-avanzado">Ejercicio 15</span>
+                    <p><strong>Consigna:</strong> Diseña un esquema metodológico de enfoque mixto para analizar la emigración masiva de jóvenes en un país latinoamericano.</p>
+                    <button class="solution-btn" onclick="toggleSolution('sol-e15')">Mostrar solución</button>
+                    <div id="sol-e15" class="solution-box">
+                        <strong>Solución Paso a Paso:</strong><br>
+                        1. <em>Fase Cuantitativa:</em> Encuesta representativa para medir volúmenes de salida, países de destino e ingresos socioeconómicos.<br>
+                        2. <em>Fase Cualitativa:</em> Grupos focales e historias de vida para profundizar en las motivaciones emocionales, familiares y expectativas a futuro.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: REFLEXIÓN CRÍTICA -->
+        <section id="reflexion" class="tab-content">
+            <div class="card">
+                <h3>Análisis Conceptualmente Riguroso y Pensamiento Lógico</h3>
+                <p>Lee detenidamente los siguientes cuestionamientos de debate sociológico para desarrollar tu juicio crítico:</p>
+            </div>
+
+            <div class="card">
+                <h3>1. Subjetividad y Objetividad en el Investigador</h3>
+                <p>Dado que el investigador social forma parte activa de la sociedad que estudia, ¿hasta qué punto es posible mantener una neutralidad objetiva absoluta al investigar fenómenos ideológicos o protestas sociales? ¿Qué estrategias metodológicas previenen sesgos personalistas?</p>
+            </div>
+
+            <div class="card">
+                <h3>2. Dimensión Ética de la Investigación Social</h3>
+                <p>Al realizar observaciones participantes o grupos focales con poblaciones vulnerables (por ejemplo, personas en condición de migración irregular), ¿cuáles son las responsabilidades éticas del investigador en relación con la privacidad, el consentimiento informado y el manejo de datos sensible?</p>
+            </div>
+
+            <div class="card">
+                <h3>3. Mutabilidad de los Fenómenos Sociales</h3>
+                <p>¿Por qué los resultados y explicaciones de una investigación social realizada en el año 2010 sobre patrones de consumo no necesariamente son válidos en la actualidad? Argumenta considerando los factores tecnológicos e históricos.</p>
+            </div>
+
+            <div class="card">
+                <h3>4. El Impacto Social de los Resultados</h3>
+                <p>Cuando un estudio publica que un área geográfica o grupo social posee altos índices de "polarización" o "delincuencia", ¿de qué manera la divulgación de esos datos puede convertirse ella misma en un nuevo fenómeno social o estigma?</p>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: EVALUACIÓN FORMATIVA -->
+        <section id="evaluacion" class="tab-content">
+            <div class="card">
+                <h3>Prueba de Autoevaluación y Refuerzo</h3>
+                <p>Resuelve cada uno de los reactivos y luego haz clic en los botones desplegables para corroborar tus respuestas.</p>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 1: Concepto Fundamental</h3>
+                <p>¿Cuál de los siguientes aspectos distingue esencialmente a un fenómeno social de un evento puramente biológico o natural?</p>
+                <ol type="a">
+                    <li>Ocurre de forma impredecible sin afectación humana.</li>
+                    <li>Modifica la conducta colectiva y refleja cómo una comunidad asimila sus condiciones de vida.</li>
+                    <li>Es exclusivo de los sectores con altos ingresos económicos.</li>
+                </ol>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev1')">Mostrar solución</button>
+                <div id="sol-ev1" class="solution-box">
+                    <strong>Respuesta Correcta: b)</strong> Modifica la conducta colectiva y refleja la manera en que la comunidad gestiona sus condiciones objetivas y subjetivas.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 2: Ordenamiento Metodológico</h3>
+                <p>Coloca en orden cronológico correcto las fases de la operacionalización de una variable:</p>
+                <p><em>(A) Creación de Índices o Escalas — (B) Definición de la Variable — (C) Selección de Indicadores Observables.</em></p>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev2')">Mostrar solución</button>
+                <div id="sol-ev2" class="solution-box">
+                    <strong>Respuesta Correcta:</strong> B ➔ C ➔ A (Definición de Variable ➔ Selección de Indicadores ➔ Creación de Índices/Escalas).
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 3: Selección de Alcance</h3>
+                <p>Si el objetivo principal de una investigación es demostrar que el elevado costo de vida es la causa directa de la baja natalidad en un país, ¿qué nivel de profundidad requiere el estudio?</p>
+                <ol type="a">
+                    <li>Exploratorio</li>
+                    <li>Descriptivo</li>
+                    <li>Explicativo</li>
+                </ol>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev3')">Mostrar solución</button>
+                <div id="sol-ev3" class="solution-box">
+                    <strong>Respuesta Correcta: c) Explicativo.</strong> Se enfoca en responder el porqué ocurre un fenómeno y establecer causas y efectos.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Pregunta 4: Aplicación Técnica</h3>
+                <p>Menciona un instrumento cualitativo y uno cuantitativo para estudiar el fenómeno de la polarización en las redes sociales.</p>
+                <button class="solution-btn" onclick="toggleSolution('sol-ev4')">Mostrar solución</button>
+                <div id="sol-ev4" class="solution-box">
+                    <strong>Solución Propuesta:</strong><br>
+                    • <strong>Cualitativo:</strong> Grupo Focal (Focus Group) con usuarios de distintas tendencias ideológicas para analizar sus discursos.<br>
+                    • <strong>Cuantitativo:</strong> Encuesta estructurada con escala tipo Likert para medir la frecuencia de publicaciones hostiles.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Banner Inferior Institucional -->
+    <footer class="footer-banner">
+        Colegio Montano • Excelencia Educativa e Innovación Digital
+    </footer>
+</div>
+
+<script>
+    // Gestión de Pestañas Principales
+    function switchTab(tabId) {
+        const tabs = document.querySelectorAll('.tab-content');
+        const buttons = document.querySelectorAll('.tab-btn');
+
+        tabs.forEach(tab => tab.classList.remove('active'));
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // Filtros de Nivel (Sub-pestañas para Ejemplos y Ejercicios)
+    function filterLevel(section, level) {
+        const parent = document.getElementById(section);
+        const groups = parent.querySelectorAll('.lvl-group');
+        const buttons = parent.querySelectorAll('.sub-btn');
+
+        groups.forEach(group => group.style.display = 'none');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        parent.querySelector('.' + section + '-' + level).style.display = 'block';
+        event.currentTarget.classList.add('active');
+    }
+
+    // Toggle para Botones de Solución Oculta
+    function toggleSolution(id) {
+        const box = document.getElementById(id);
+        const btn = event.currentTarget;
+        if (box.style.display === "block") {
+            box.style.display = "none";
+            btn.textContent = "Mostrar solución";
+        } else {
+            box.style.display = "block";
+            btn.textContent = "Ocultar solución";
+        }
+    }
+
+    // Función Fullscreen (Pantalla Completa)
+    function toggleFullscreen() {
+        const container = document.getElementById('pizarra');
+        if (!document.fullscreenElement) {
+            if (container.requestFullscreen) {
+                container.requestFullscreen();
+            } else if (container.webkitRequestFullscreen) { /* Safari */
+                container.webkitRequestFullscreen();
+            } else if (container.msRequestFullscreen) { /* IE11 */
+                container.msRequestFullscreen();
+            }
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Estudio Interactiva - Protección al Medio Ambiente</title>
+    <style>
+        /* ==========================================================================
+           MANUAL DE IDENTIDAD VISUAL - COLEGIO MONTANO & ESTILO PIZARRA DIGITAL
+           ========================================================================== */
+        :root {
+            --azul-principal: #1269A8;
+            --amarillo-brillante: #F7D615;
+            --verde-grisaceo: #54887D;
+            --azul-claro: #88B5C7;
+            --verde-oliva: #A6B046;
+            --blanco-suave: #F2F5E9;
+            --blanco-puro: #FFFFFF;
+            --texto-oscuro: #2C3E50;
+            --sombra: 0 8px 24px rgba(18, 105, 168, 0.15);
+            --borde-radio: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #EBF1F5;
+            color: var(--texto-oscuro);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor Principal / Marco de Pizarra */
+        .pizarra-frame {
+            width: 100%;
+            max-width: 1100px;
+            background-color: var(--blanco-suave);
+            border: 6px solid var(--amarillo-brillante);
+            border-radius: var(--borde-radio);
+            box-shadow: var(--sombra);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Encabezado Superior */
+        .pizarra-header {
+            background-color: var(--azul-principal);
+            color: var(--blanco-puro);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid var(--amarillo-brillante);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-brand img {
+            height: 50px;
+            background-color: white;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--blanco-puro);
+        }
+
+        .header-info p {
+            font-size: 0.85rem;
+            color: var(--amarillo-brillante);
+            font-weight: 600;
+        }
+
+        /* Botón Fullscreen */
+        .btn-fullscreen {
+            background-color: var(--amarillo-brillante);
+            color: var(--azul-principal);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-fullscreen:hover {
+            transform: translateY(-2px);
+            background-color: #ffe12b;
+        }
+
+        /* Pestañas de Navegación Horizontal */
+        .nav-tabs {
+            background-color: var(--verde-grisaceo);
+            display: flex;
+            overflow-x: auto;
+            border-bottom: 2px solid var(--azul-principal);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--blanco-puro);
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            flex: 1;
+            text-align: center;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn.active {
+            background-color: var(--blanco-suave);
+            color: var(--azul-principal);
+            font-weight: 700;
+            border-bottom: 4px solid var(--amarillo-brillante);
+        }
+
+        /* Área de Contenido Principal */
+        .pizarra-body {
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 75vh;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Títulos y Subtítulos */
+        h2 {
+            color: var(--azul-principal);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--azul-claro);
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            color: var(--verde-grisaceo);
+            font-size: 1.2rem;
+            margin: 18px 0 10px 0;
+        }
+
+        /* Tarjetas de Contenido y Niveles */
+        .card {
+            background-color: var(--blanco-puro);
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+            border-left: 5px solid var(--azul-principal);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-basico { border-left-color: var(--verde-oliva); }
+        .card-intermedio { border-left-color: var(--azul-claro); }
+        .card-avanzado { border-left-color: var(--azul-principal); }
+
+        /* Etiquetas (Badges) */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-basico { background-color: var(--verde-oliva); }
+        .badge-intermedio { background-color: var(--azul-claro); color: var(--texto-oscuro); }
+        .badge-avanzado { background-color: var(--azul-principal); }
+
+        /* Botón Desplegable de Soluciones */
+        .btn-solucion {
+            background-color: var(--azul-principal);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-solucion:hover {
+            background-color: #0d4e7e;
+        }
+
+        .solucion-box {
+            display: none;
+            background-color: #EBF5F9;
+            border: 1px dashed var(--azul-claro);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* Elementos Teóricos */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .concept-box {
+            background-color: var(--blanco-puro);
+            border: 1px solid var(--azul-claro);
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .concept-box h4 {
+            color: var(--azul-principal);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        ul {
+            margin-left: 20px;
+            margin-top: 5px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .highlight {
+            background-color: rgba(247, 214, 21, 0.25);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Estilo Responsive */
+        @media (max-width: 600px) {
+            .pizarra-header { flex-direction: column; align-items: flex-start; }
+            .btn-fullscreen { align-self: flex-end; }
+            .nav-tabs { justify-content: flex-start; }
+            .tab-btn { padding: 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pizarra-frame" id="pizarra">
+        <!-- ENCABEZADO INSTITUCIONAL DE LA PIZARRA -->
+        <header class="pizarra-header">
+            <div class="header-brand">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Colegio Montano Logo">
+                <div class="header-info">
+                    <h1>Protección al Medio Ambiente</h1>
+                    <p>Segundo Básico | Profra. Stephany Godoy</p>
+                </div>
+            </div>
+            <button class="btn-fullscreen" onclick="toggleFullscreen()">
+                ⛶ Pantalla Completa
+            </button>
+        </header>
+
+        <!-- NAVEGACIÓN HORIZONTAL POR PESTAÑAS -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('teoria')">📚 Teoría</button>
+            <button class="tab-btn" onclick="switchTab('ejemplos')">💡 Ejemplos Resueltos</button>
+            <button class="tab-btn" onclick="switchTab('ejercicios')">✏️ Ejercicios Prácticos</button>
+            <button class="tab-btn" onclick="switchTab('reflexion')">🤔 Reflexión Crítica</button>
+            <button class="tab-btn" onclick="switchTab('evaluacion')">📝 Evaluación Formativa</button>
+        </nav>
+
+        <!-- LIENZO Y CONTENIDO PRINCIPAL -->
+        <main class="pizarra-body">
+
+            <!-- PESTAÑA 1: TEORÍA -->
+            <section id="teoria" class="tab-content active">
+                <h2>¿Qué es la Protección del Medio Ambiente?</h2>
+                <p>La <span class="highlight">protección del medio ambiente</span> es la regla fundamental que debe cumplir todo ser vivo. Consiste en mantener la visión de un entorno ideal implementando medidas necesarias para conservar la vida humana, la flora, la fauna, el clima y los aspectos socioculturales.</p>
+                
+                <p><strong>Recursos Naturales:</strong> Son el principal patrimonio de cada ecosistema. Cubren requerimientos básicos como alimentación, vivienda, energía, vestido y herramientas diarias.</p>
+
+                <h3>¿Por qué es importante proteger la naturaleza?</h3>
+                <p>Garantiza la longevidad de las especies y asegura el bienestar de las generaciones futuras. Se relaciona directamente con la <strong>responsabilidad ambiental</strong> para aprovechar sosteniblemente los bienes naturales.</p>
+
+                <h3>La Ecología como Ciencia Interdisciplinaria</h3>
+                <p>El método principal para proteger las áreas naturales es la <strong>ecología</strong> (estudio de la relación de los seres vivos entre sí y con su entorno). Es interdisciplinaria y colabora con:</p>
+                <ul>
+                    <li><strong>Bioecología:</strong> Unión con la biología para proteger las especies y biotopos.</li>
+                    <li><strong>Geografía del Paisaje:</strong> Estudio espacial de ecosistemas.</li>
+                    <li><strong>Economía Medioambiental:</strong> Equilibrio entre el desarrollo económico y la preservación.</li>
+                </ul>
+
+                <h3>Evolución Histórica y Enfoque Actual</h3>
+                <div class="grid-2">
+                    <div class="concept-box">
+                        <h4>S. XIX y Postura Anterior <span class="badge badge-basico">Enfoque Limitado</span></h4>
+                        <p>Surgió la necesidad de preservar zonas extensas ante la expansión urbana. Se protegían únicamente especies <span class="highlight">vistosas o de valor económico</span>.</p>
+                    </div>
+
+                    <div class="concept-box">
+                        <h4>Enfoque Actual <span class="badge badge-avanzado">Visión Integral</span></h4>
+                        <p>Se protege el <span class="highlight">ecosistema completo y sus biotopos</span>, reconociendo que los bienes naturales proveen materias primas y medicina indispensables para la vida.</p>
+                    </div>
+                </div>
+
+                <h3>Medidas Prácticas para la Conservación</h3>
+                <div class="grid-2">
+                    <div class="concept-box">
+                        <h4>🌲 Bosques Puros y Papel</h4>
+                        <p>Mantener bosques sanos provee aire puro y purificación de agua. Preferir el papel reciclado evita la deforestación.</p>
+                    </div>
+                    <div class="concept-box">
+                        <h4>📦 Envases y Vidrio</h4>
+                        <p>Elegir productos libres de empaques no reciclables. Preferir envases de vidrio o plásticos reciclables para el agua.</p>
+                    </div>
+                    <div class="concept-box">
+                        <h4>🔋 Manejo de Pilas de Botón</h4>
+                        <p>¡Peligro! Una sola pila de botón con mercurio puede contaminar hasta <span class="highlight">500,000 litros de agua</span>. Deben depositarse en contenedores especiales.</p>
+                    </div>
+                    <div class="concept-box">
+                        <h4>♻️ Clasificación de Basura</h4>
+                        <p>Separar en contenedores orgánicos, papel/cartón, vidrio y pilas para facilitar el reciclaje.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 2: EJEMPLOS RESUELTOS -->
+            <section id="ejemplos" class="tab-content">
+                <h2>Ejemplos Resueltos (15 Casos de Estudio)</h2>
+
+                <h3>🟢 Nivel Básico (Conceptos y Hábitos Directos)</h3>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 1</span>
+                    <p><strong>Pregunta:</strong> ¿Por qué se considera la protección del medio ambiente como una regla fundamental para los seres vivos?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Porque el entorno natural es el medio en el cual los seres vivos se establecen, desarrollan, reproducen y mueren. Sin él, la calidad de vida decae drásticamente.</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 2</span>
+                    <p><strong>Pregunta:</strong> ¿Qué cantidad de agua purificada puede contaminar una sola pila de botón desechada incorrectamente?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Una sola pila de botón puede contaminar hasta <span class="highlight">500,000 litros de agua</span> debido a su alto contenido de mercurio.</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 3</span>
+                    <p><strong>Pregunta:</strong> Menciona tres necesidades humanas básicas que se cubren directamente con los recursos naturales.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Alimentación, vivienda y producción de energía (así como vestido y objetos de uso diario).</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 4</span>
+                    <p><strong>Pregunta:</strong> ¿Cuáles son los cuatro tipos principales de clasificación de basura en contenedores según el texto?</p>
+                    <p><strong>Respuesta Resuelta:</strong> 1. Papel y cartón, 2. Vidrio, 3. Pilas, y 4. Basura orgánica.</p>
+                </div>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejemplo 5</span>
+                    <p><strong>Pregunta:</strong> ¿Qué beneficios directos aportan los bosques puros al entorno?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Aportan aire puro para la respiración y colaboran en la purificación de las fuentes de agua dulce.</p>
+                </div>
+
+                <h3>🔵 Nivel Intermedio (Análisis e Interdisciplinariedad)</h3>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 6</span>
+                    <p><strong>Pregunta:</strong> Explica cómo se relaciona la Ecología con la Economía Medioambiental en la búsqueda del equilibrio del ecosistema.</p>
+                    <p><strong>Respuesta Resuelta:</strong> La economía medioambiental busca regular las explotaciones de recursos para fines económicos de manera que no sobrepasen la capacidad de regeneración del ecosistema, manteniendo un equilibrio entre el desarrollo y la conservación.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 7</span>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la diferencia entre la bioecología y la geografía del paisaje en el estudio ambiental?</p>
+                    <p><strong>Respuesta Resuelta:</strong> La bioecología integra la biología para estudiar el cuidado de especies y seres vivos, mientras que la geografía del paisaje analiza la estructura territorial y espacial de los entornos naturales.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 8</span>
+                    <p><strong>Pregunta:</strong> ¿Por qué el uso del papel reciclado beneficia de forma directa a la salud de las zonas forestales?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Porque reduce la demanda de tala de árboles frescos, disminuyendo la deforestación y preservando los hábitats naturales.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 9</span>
+                    <p><strong>Pregunta:</strong> ¿Qué papel desempeña la responsabilidad ambiental en la conservación de la diversidad paisajística?</p>
+                    <p><strong>Respuesta Resuelta:</strong> Orientar las acciones humanas para evitar el deterioro constante, garantizando la preservación de los bienes naturales, especies y paisajes.</p>
+                </div>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejemplo 10</span>
+                    <p><strong>Pregunta:</strong> ¿A partir de qué siglo comenzó a surgir formalmente la idea de reservar zonas naturales de gran extensión?</p>
+                    <p><strong>Respuesta Resuelta:</strong> A partir del <span class="highlight">siglo XIX</span>, para evitar que el avance de la civilización afectara las zonas naturales sin límites.</p>
+                </div>
+
+                <h3>🔴 Nivel Avanzado (Integración y Paradigmas)</h3>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 11</span>
+                    <p><strong>Pregunta:</strong> Compara la postura histórica de protección ambiental (enfocada solo en especies vistosas) con la postura actual.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Anteriormente se protegían únicamente especies llamativas por su interés económico. Hoy en día se protege el ecosistema integral (biotopos, factores abióticos y todas las especies), reconociendo su valor ecológico, medicinal y sistémico.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 12</span>
+                    <p><strong>Pregunta:</strong> Justifica por qué la preservación de los biotopos es más efectiva que intentar proteger únicamente a una especie en aislamiento.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Porque el biotopo provee el espacio físico y las condiciones abióticas indispensables para la supervivencia. Si el hábitat se destruye, la especie no puede sobrevivir aunque se intente proteger de forma individual.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 13</span>
+                    <p><strong>Pregunta:</strong> Analiza el impacto acumulativo si una comunidad de 1,000 familias desecho incorrectamente 2 pilas de botón por año en vertederos comunes.</p>
+                    <p><strong>Respuesta Resuelta:</strong> 1,000 familias × 2 pilas = 2,000 pilas. Si 1 pila contamina 500,000 L de agua, 2,000 pilas tienen el potencial de contaminar 1,000,000,000 litros (1,000 millones de litros) de agua purificada.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 14</span>
+                    <p><strong>Pregunta:</strong> ¿De qué manera la falta de protección ambiental afecta los aspectos socioculturales de una sociedad?</p>
+                    <p><strong>Respuesta Resuelta:</strong> El deterioro del medio ambiente destruye tradiciones locales, desplaza comunidades vulnerables, altera actividades económicas como la agricultura y disminuye la calidad de vida y salud colectiva.</p>
+                </div>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejemplo 15</span>
+                    <p><strong>Pregunta:</strong> Formula una propuesta integral basada en el desarrollo sostenible para equilibrar el aprovechamiento del suelo y la protección ecológica.</p>
+                    <p><strong>Respuesta Resuelta:</strong> Implementar la rotación de cultivos, delimitar áreas naturales protegidas inalterables y aplicar normativas de reforestación obligatoria por cada hectárea utilizada con fines agrícolas o industriales.</p>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 3: EJERCICIOS PRÁCTICOS -->
+            <section id="ejercicios" class="tab-content">
+                <h2>Ejercicios Prácticos (15 Actividades de Aplicación)</h2>
+
+                <h3>🟢 Nivel Básico</h3>
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 1</span>
+                    <p>Indica qué material (vidrio o plástico) es preferible usar en botellas de agua según las recomendaciones de reciclaje vistas.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex1')">Mostrar solución</button>
+                    <div id="ex1" class="solucion-box">
+                        <strong>Solución:</strong> Ambos son materiales reciclables; sin embargo, se recomienda preferir el <strong>vidrio</strong> o plástico reciclable reutilizable para disminuir los desechos de un solo uso.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 2</span>
+                    <p>Si compras un producto en el supermercado, ¿qué tipo de empaque debes evitar para reducir la contaminación?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex2')">Mostrar solución</button>
+                    <div id="ex2" class="solucion-box">
+                        <strong>Solución:</strong> Debes evitar los empaces de materiales <strong>no reciclables</strong> o plástico de un solo uso (unicel/duropor).
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 3</span>
+                    <p>¿En qué contenedor específico deben desecharse las pilas de botón usadas?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex3')">Mostrar solución</button>
+                    <div id="ex3" class="solucion-box">
+                        <strong>Solución:</strong> En los <strong>contenedores de basura especiales para pilas</strong> o desechos peligrosos, jamás en la basura común.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 4</span>
+                    <p>Define con tus propias palabras qué es la Ecología.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex4')">Mostrar solución</button>
+                    <div id="ex4" class="solucion-box">
+                        <strong>Solución:</strong> Es la ciencia que estudia las relaciones e interacciones de los seres vivos entre sí y con el medio ambiente que los rodea.
+                    </div>
+                </div>
+
+                <div class="card card-basico">
+                    <span class="badge badge-basico">Ejercicio 5</span>
+                    <p>Menciona qué elementos abarca la protección ambiental además de las plantas y los animales.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex5')">Mostrar solución</button>
+                    <div id="ex5" class="solucion-box">
+                        <strong>Solución:</strong> Abarca el clima, los recursos abióticos (agua, suelo, aire) y los <strong>aspectos socioculturales</strong> de la población.
+                    </div>
+                </div>
+
+                <h3>🔵 Nivel Intermedio</h3>
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 6</span>
+                    <p>Calcula cuántos litros de agua contaminarían 5 pilas de botón descartadas en un río.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex6')">Mostrar solución</button>
+                    <div id="ex6" class="solucion-box">
+                        <strong>Solución:</strong> 5 pilas × 500,000 litros = <strong>2,500,000 litros de agua purificada</strong> contaminados.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 7</span>
+                    <p>Clasifica los siguientes elementos en Factores Bióticos o Recursos Abióticos: Mercurio, Bosques, Mamíferos, Agua purificada, Biotopos.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex7')">Mostrar solución</button>
+                    <div id="ex7" class="solucion-box">
+                        <strong>Solución:</strong><br>
+                        - Bióticos: Bosques, Mamíferos.<br>
+                        - Abióticos: Mercurio, Agua purificada, Biotopos (medio físico).
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 8</span>
+                    <p>Un colegio decide utilizar únicamente papel reciclado para sus exámenes. Explica dos consecuencias ecológicas positivas de esta decisión.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex8')">Mostrar solución</button>
+                    <div id="ex8" class="solucion-box">
+                        <strong>Solución:</strong> 1. Disminución de la tala de árboles en los bosques. 2. Ahorro sustancial de agua y energía en la fabricación de papel nuevo.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 9</span>
+                    <p>¿Qué sucede con el equilibrio de un ecosistema si se explotan los recursos naturales únicamente buscando el beneficio económico inmediato?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex9')">Mostrar solución</button>
+                    <div id="ex9" class="solucion-box">
+                        <strong>Solución:</strong> Se altera el equilibrio ecológico, provocando el deterioro ambiental, agotamiento de recursos naturales y la posible extinción de especies locales.
+                    </div>
+                </div>
+
+                <div class="card card-intermedio">
+                    <span class="badge badge-intermedio">Ejercicio 10</span>
+                    <p>Identifica la disciplina que resulta de unir la ecología con la economía para gestionar recursos.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex10')">Mostrar solución</button>
+                    <div id="ex10" class="solucion-box">
+                        <strong>Solución:</strong> La <strong>Economía Medioambiental</strong>.
+                    </div>
+                </div>
+
+                <h3>🔴 Nivel Avanzado</h3>
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 11</span>
+                    <p>Sugerir un plan de 3 pasos para transformar el manejo de desechos en tu aula escolar aplicando la separación de residuos.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex11')">Mostrar solución</button>
+                    <div id="ex11" class="solucion-box">
+                        <strong>Solución:</strong> 1. Colocar 4 basureros identificados por colores (Orgánico, Papel/Cartón, Vidrio/Plástico, Pilas). 2. Realizar jornadas educativas de concientización. 3. Entregar los residuos reciclables a centros de acopio autorizados.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 12</span>
+                    <p>Sustenta por qué proteger únicamente a animales "vistosos o atractivos" pone en peligro la estabilidad total del biotopo.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex12')">Mostrar solución</button>
+                    <div id="ex12" class="solucion-box">
+                        <strong>Solución:</strong> Porque las especies no vistosas (insectos, hongos, bacterias) cumplen roles clave en las cadenas alimenticias y la descomposición de materia. Al ignorarlas, colapsa el equilibrio funcional del biotopo.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 13</span>
+                    <p>Analiza la relación directa entre el incumplimiento de la protección ambiental y el fenómeno de la desertificación.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex13')">Mostrar solución</button>
+                    <div id="ex13" class="solucion-box">
+                        <strong>Solución:</strong> La deforestación desmedida y el abuso del suelo privan a la tierra de cubierta vegetal, exponiéndola a la erosión e impidiendo la retención de agua, lo que transforma tierras fértiles en desiertos.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 14</span>
+                    <p>Si una fábrica vierte residuos pesados en un lago, ¿cómo afecta este problema a las tres áreas interdisciplinarias de la ecología (biología, geografía, economía)?</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex14')">Mostrar solución</button>
+                    <div id="ex14" class="solucion-box">
+                        <strong>Solución:</strong><br>
+                        - Biología: Muerte de fauna acuática y contaminación de la cadena alimenticia.<br>
+                        - Geografía del paisaje: Modificación y degradación del entorno natural.<br>
+                        - Economía medioambiental: Pérdida de recursos pesqueros, costos de purificación del agua y caída del turismo local.
+                    </div>
+                </div>
+
+                <div class="card card-avanzado">
+                    <span class="badge badge-avanzado">Ejercicio 15</span>
+                    <p>Diseña un argumento convincente para convencer a una empresa de sustituir los empaques no reciclables por alternativas ecológicas.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ex15')">Mostrar solución</button>
+                    <div id="ex15" class="solucion-box">
+                        <strong>Solución:</strong> "El uso de empaques reciclables no solo reduce la huella de carbono y preserva recursos indispensables, sino que mejora la reputación de la marca ante consumidores concientes, atrayendo nuevos clientes y evitando futuras sanciones ambientales."
+                    </div>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 4: PREGUNTAS DE REFLEXIÓN CRÍTICA -->
+            <section id="reflexion" class="tab-content">
+                <h2>Preguntas de Reflexión Crítica</h2>
+                <div class="card">
+                    <h3>🧠 1. Ética e Intergeneracionalidad</h3>
+                    <p>¿Consideras que las generaciones presentes tienen el derecho de agotar recursos naturales no renovables si esto garantiza su progreso económico actual? Justifica tu respuesta pensando en el futuro.</p>
+                </div>
+                <div class="card">
+                    <h3>🔋 2. Responsabilidad Individual vs. Colectiva</h3>
+                    <p>Si una persona desecha una pila de botón a la basura común pensando "es solo una pequeña pila", ¿qué impacto produce este pensamiento cuando es multiplicado por miles de ciudadanos?</p>
+                </div>
+                <div class="card">
+                    <h3>🌱 3. Avance Científico y Medicina</h3>
+                    <p>Sabiendo que muchos medicamentos provienen de plantas silvestres e ingredientes naturales, ¿qué consecuencias podría traer para la salud humana futura la pérdida incontrolada de la biodiversidad en las selvas?</p>
+                </div>
+                <div class="card">
+                    <h3>🏭 4. Desarrollo Económico vs. Preservación Ecológica</h3>
+                    <p>¿Es posible lograr un verdadero equilibrio entre la explotación industrial para crear empleos y la preservación intacta del medio ambiente? ¿Qué sacrificios deben realizarse en ambas partes?</p>
+                </div>
+            </section>
+
+            <!-- PESTAÑA 5: EVALUACIÓN FORMATIVA -->
+            <section id="evaluacion" class="tab-content">
+                <h2>Evaluación Formativa</h2>
+                <p>Responde las siguientes preguntas en tu cuaderno o ficha de trabajo. Luego, verifica tus respuestas con el botón interactivo.</p>
+
+                <div class="card">
+                    <p><strong>1. ¿Cuáles son las tres ciencias interdisciplinarias con las que se conecta la ecología para abordar el cuidado del medio ambiente?</strong></p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev1')">Mostrar solución</button>
+                    <div id="ev1" class="solucion-box">
+                        1. Biología (Bioecología)<br>
+                        2. Geografía del paisaje<br>
+                        3. Economía medioambiental
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>2. Indica si las siguientes afirmaciones son Verdaderas (V) o Falsas (F):</strong></p>
+                    <p>a) La protección del medio ambiente comenzó en el siglo XIX únicamente para proteger plantas comunes. ( &nbsp; )<br>
+                    b) Las pilas de botón pueden contaminar 500,000 litros de agua purificada debido al mercurio. ( &nbsp; )<br>
+                    c) La preservación de los biotopos es la base para la conservación de la biodiversidad. ( &nbsp; )</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev2')">Mostrar solución</button>
+                    <div id="ev2" class="solucion-box">
+                        a) <strong>Falso</strong> (Se buscaba preservar zonas extensas y especies vistosas/económicas).<br>
+                        b) <strong>Verdadero</strong>.<br>
+                        c) <strong>Verdadero</strong>.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>3. Empareja la medida ecológica con su impacto directo:</strong><br>
+                    a) Papel reciclado &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp; ) Previene la contaminación severa por mercurio.<br>
+                    b) Contenedores especiales &nbsp;&nbsp;( &nbsp; ) Protege los bosques y frena la tala.<br>
+                    c) Elección de vidrios &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp; ) Reduce envases plásticos de un solo uso.</p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev3')">Mostrar solución</button>
+                    <div id="ev3" class="solucion-box">
+                        ( b ) Contenedores especiales de pilas<br>
+                        ( a ) Papel reciclado<br>
+                        ( c ) Elección de vidrios
+                    </div>
+                </div>
+
+                <div class="card">
+                    <p><strong>4. Pregunta de aplicación: ¿Por qué el enfoque actual de la ecología exige proteger todo el entorno y no únicamente a las especies económicamente atractivas?</strong></p>
+                    <button class="btn-solucion" onclick="toggleSolution('ev4')">Mostrar solución</button>
+                    <div id="ev4" class="solucion-box">
+                        Porque todos los elementos del ecosistema (bióticos y abióticos) están interconectados. Proteger solo algunas especies resulta inútil si el biotopo general se degrada, destruyendo los servicios ecológicos, recursos medicinales y materias primas vitales.
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- SCRIPTS DE INTERACTIVIDAD (FULLSCREEN Y PESTAÑAS) -->
+    <script>
+        // Función para cambiar de pestaña
+        function switchTab(tabId) {
+            // Ocultar todos los contenidos
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Desactivar todos los botones de pestaña
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Activar la pestaña y el botón seleccionado
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Función para alternar la visibilidad de soluciones
+        function toggleSolution(id) {
+            const box = document.getElementById(id);
+            const btn = box.previousElementSibling;
+
+            if (box.style.display === "block") {
+                box.style.display = "none";
+                btn.textContent = "Mostrar solución";
+                btn.style.backgroundColor = "#1269A8";
+            } else {
+                box.style.display = "block";
+                btn.textContent = "Ocultar solución";
+                btn.style.backgroundColor = "#54887D";
+            }
+        }
+
+        // Función para activar / desactivar pantalla completa
+        function toggleFullscreen() {
+            const elem = document.getElementById('pizarra');
+
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { /* Safari */
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { /* IE11 */
+                    elem.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

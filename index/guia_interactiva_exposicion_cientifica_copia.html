@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizarra Digital - La Exposición Científica (Colegio Montano)</title>
+  <style>
+    /* VARIABLES DE COLOR - COLEGIO MONTANO */
+    :root {
+      --azul-principal: #1269A8;
+      --amarillo-brillante: #F7D615;
+      --verde-grisaceo: #54887D;
+      --azul-claro: #88B5C7;
+      --verde-oliva: #A6B046;
+      --blanco-suave: #F2F5E9;
+      --texto-oscuro: #1A2B3C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #E2E8F0;
+      padding: 15px;
+      color: var(--texto-oscuro);
+    }
+
+    /* CONTENEDOR PRINCIPAL / PIZARRA */
+    .pizarra-frame {
+      max-width: 1100px;
+      margin: 0 auto;
+      background-color: var(--blanco-suave);
+      border: 8px solid var(--amarillo-brillante);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ENCABEZADO DE LA PIZARRA */
+    .pizarra-header {
+      background-color: var(--azul-principal);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 4px solid var(--verde-grisaceo);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-left img {
+      height: 50px;
+      background: white;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .header-title h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--amarillo-brillante);
+    }
+
+    .fullscreen-btn {
+      background-color: var(--amarillo-brillante);
+      color: var(--texto-oscuro);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+    }
+
+    .fullscreen-btn:hover {
+      background-color: #e0c110;
+      transform: scale(1.03);
+    }
+
+    /* MENÚ DE PESTAÑAS HORIZONTALES */
+    .tabs-menu {
+      display: flex;
+      background-color: #0d4e7d;
+      overflow-x: auto;
+      border-bottom: 2px solid var(--verde-grisaceo);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .tab-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .tab-btn.active {
+      background-color: var(--blanco-suave);
+      color: var(--azul-principal);
+      border-top: 4px solid var(--amarillo-brillante);
+    }
+
+    /* CONTENIDO DE LA PIZARRA */
+    .pizarra-content {
+      padding: 25px;
+      min-height: 500px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ESTILOS DE TEXTO Y TARJETAS */
+    h2 {
+      color: var(--azul-principal);
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--verde-grisaceo);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      color: var(--verde-grisaceo);
+      font-size: 1.2rem;
+      margin: 15px 0 10px 0;
+    }
+
+    p, li {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid var(--azul-claro);
+      border-left: 6px solid var(--azul-principal);
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-weight: bold;
+      color: var(--azul-principal);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .badge-basico { background-color: var(--verde-oliva); }
+    .badge-intermedio { background-color: var(--azul-claro); color: var(--texto-oscuro); }
+    .badge-avanzado { background-color: var(--azul-principal); }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .concept-box {
+      background-color: rgba(136, 181, 199, 0.2);
+      border: 1px solid var(--azul-claro);
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    /* TABLA ESTILIZADA */
+    .tabla-exposicion {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .tabla-exposicion th, .tabla-exposicion td {
+      border: 1px solid #CBD5E1;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .tabla-exposicion th {
+      background-color: var(--azul-principal);
+      color: white;
+    }
+
+    .tabla-exposicion tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    /* BOTONES INTERACTIVOS DE SOLUCIÓN */
+    .btn-solucion {
+      background-color: var(--verde-grisaceo);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-solucion:hover {
+      background-color: #3f685f;
+    }
+
+    .solucion-box {
+      display: none;
+      background-color: #eaf2f5;
+      border-left: 4px solid var(--verde-oliva);
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* PIE DE PIZARRA */
+    .pizarra-footer {
+      background-color: var(--azul-principal);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.8rem;
+      border-top: 2px solid var(--amarillo-brillante);
+    }
+
+    @media (max-width: 600px) {
+      .header-title h1 { font-size: 1.1rem; }
+      .pizarra-content { padding: 15px; }
+      .tab-btn { padding: 10px 12px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTENEDOR TIPO PIZARRA DIGITAL -->
+  <div class="pizarra-frame" id="pizarraFrame">
+    
+    <!-- HEADER CON LOGO Y BOTÓN FULLSCREEN -->
+    <header class="pizarra-header">
+      <div class="header-left">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Logo Colegio Montano">
+        <div class="header-title">
+          <h1>La Exposición Científica y sus Variantes</h1>
+          <p>Segundo Básico | Profra. Stephany Godoy</p>
+        </div>
+      </div>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()">
+        <span>⛶</span> Pantalla Completa
+      </button>
+    </header>
+
+    <!-- MENÚ DE PESTAÑAS HORIZONTALES -->
+    <nav class="tabs-menu">
+      <button class="tab-btn active" onclick="switchTab(event, 'teoria')">1. Teoría</button>
+      <button class="tab-btn" onclick="switchTab(event, 'ejemplos')">2. Ejemplos Resueltos</button>
+      <button class="tab-btn" onclick="switchTab(event, 'ejercicios')">3. Ejercicios Prácticos</button>
+      <button class="tab-btn" onclick="switchTab(event, 'reflexion')">4. Reflexión Crítica</button>
+      <button class="tab-btn" onclick="switchTab(event, 'evaluacion')">5. Evaluación Formativa</button>
+    </nav>
+
+    <!-- CONTENIDO INTERACTIVO -->
+    <main class="pizarra-content">
+
+      <!-- PESTAÑA 1: TEORÍA -->
+      <section id="teoria" class="tab-panel active">
+        <h2>¿Qué es una Exposición?</h2>
+        <p>Exponer significa <strong>mostrar, enseñar o sacar hacia afuera</strong> un conocimiento o bien para que otros lo contemplen, aprendan o evalúen. Su origen etimológico proviene del latín <em>expositionis</em> (de <em>ex-</em> "hacia afuera" y <em>ponere</em> "colocar").</p>
+        
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <div class="card-title">Origen Etimológico y Contexto Histórico</div>
+          <p>En la Antigua Roma se llamaba "exposición" al acto de abandonar en la calle a niños no reconocidos o de muy bajos recursos. Durante siglos los huérfanos recibían el apellido <em>Expósito</em>. Hoy el término ha perdido esa connotación cruel y se aplica a la exhibición pública de arte, historia, avances tecnológicos o ideas.</p>
+        </div>
+
+        <h3>Tipos Principales de Exposición</h3>
+        <div class="grid-container">
+          <div class="concept-box">
+            <h4>🗣️ Exposición Oral</h4>
+            <p>Presentación hablada realizada por uno o más expositores ante un público para informar, enseñar o presentar un problema. Es clave en el ámbito académico y político (defensas de tesis, ponencias).</p>
+          </div>
+          <div class="concept-box">
+            <h4>✍️ Exposición Escrita</h4>
+            <p>Registro ordenado de ideas en soporte escrito (monografías, ensayos, informes, cartas de intención) para su posterior revisión y análisis por parte de los lectores.</p>
+          </div>
+          <div class="concept-box">
+            <h4>🔬 Exposición Científica</h4>
+            <p>Dedicada a temas científico-tecnológicos. Puede ser oral, escrita o una feria/museo divulgativo orientado a trasmitir descubrimientos rigurosos de forma clara a un público amplio.</p>
+          </div>
+          <div class="concept-box">
+            <h4>📷 Exposición Fotográfica (Técnica)</h4>
+            <p>Cantidad de luz que ingresa a la cámara y toca el sensor o película: <code>Exposición = Iluminancia × Tiempo</code>. Regualda por la <strong>apertura del diafragma</strong> y la <strong>velocidad de obturación</strong>.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 25px;">Estructura de la Exposición Científica y Divulgativa</h3>
+        <table class="tabla-exposicion">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Propósito y Elementos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Introducción / Exordio</strong></td>
+              <td>Presentación del tema, hipótesis o pregunta de investigación y delimitación del objetivo principal. Capta la atención del público.</td>
+            </tr>
+            <tr>
+              <td><strong>Desarrollo / Cuerpo</strong></td>
+              <td>Explicación metódica de conceptos, evidencia empírica, gráficos, fórmulas y resultados. Sigue un orden lógico o cronológico.</td>
+            </tr>
+            <tr>
+              <td><strong>Conclusión / Cierre</strong></td>
+              <td>Síntesis de hallazgos clave, verificación de la hipótesis, implicaciones prácticas y apertura para preguntas o devoluciones del público.</td>
+            </tr>
+            <tr>
+              <td><strong>Variables Técnicas (Fotografía)</strong></td>
+              <td>Apertura del diafragma (controla cantidad de luz) y Velocidad de obturación (controla tiempo de exposición). Subexposición = imagen oscura; Sobreexposición = imagen quemada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- PESTAÑA 2: EJEMPLOS RESUELTOS -->
+      <section id="ejemplos" class="tab-panel">
+        <h2>Ejemplos Resueltos por Niveles</h2>
+
+        <h3>Nivel Básico (Comprensión e Identificación)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 1: Exposición de un Museo de Paleontología <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Exposición museística. Se sacan de depósito fósiles y réplicas para exhibirlos al público con intención divulgativa y educativa.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 2: Disertación de Clase sobre el Sistema Solar <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Exposición Oral Escolar. Un estudiante explica con apoyo de diapositivas un tema para transmitir información a sus compañeros.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 3: Una Monografía sobre la Célula <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Exposición Escrita. Documento impreso u digital donde se desarrollan de forma estructurada los conceptos teóricos celulares.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 4: Foto demasiado Oscura por Falta de Luz <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Exposición Fotográfica Subexpuesta. Al ingresar poca iluminación, el material fotosensible no capta suficiente información y la foto queda ennegrecida.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 5: Origen de la Palabra "Exposición" <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Etimología Latina. Proviene de <em>ex-</em> (afuera) y <em>ponere</em> (colocar), significando literalmente "poner algo a la vista fuera de su lugar".</p>
+        </div>
+
+        <h3>Nivel Intermedio (Estructura y Aplicación de Reglas)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 6: Defensa de Seminario Científico Escolart <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Exposición Científica Oral. Requiere lenguaje técnico adecuado, evidencia de experimentación, gráficos estadísticos y sección de preguntas finales.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 7: Conferencia sobre Vacunas e Inmunidad <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Exposición Científica Divulgativa. Adapta términos médicos complejos para que un público general entienda el mecanismo de acción sin perder rigor científico.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 8: Foto "Quemada" por Exceso de Luz <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Exposición Fotográfica Sobreexpuesta. Ocurre cuando el diafragma permanece demasiado tiempo abierto y el tiempo de obturación es excesivo, registrando solo blanco.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 9: Artículo de Revista Científica (Paper) <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Exposición Científica Escrita. Cumple con el formato de introducción, metodología, resultados, discusión y referencias bibliográficas rigurosas.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 10: "Quedar Expuesto" en una Conversación <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Uso Figurado Social. Significa delatar o dejar al descubierto rasgos, emociones o intenciones que la persona mantenía ocultas.</p>
+        </div>
+
+        <h3>Nivel Avanzado (Integración y Evaluación Multidisciplinar)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 11: Presentación de un Robot en una Feria Tecnológica <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Combina Exposición Científica Oral (explicación del software), Exposición Física (demostración del prototipo) y Apoyo Escrito (afiche explicativo).</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 12: Ajuste de Parámetros Fotográficos para un Eclipse <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Aplicación de la fórmula <code>Exposición = Iluminancia × Tiempo</code>. Para captar la corona solar sin quemar la imagen se requiere cerrar el diafragma y aumentar la velocidad de obturación.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 13: Ponencia sobre Cambio Climático con Ronda de Réplicas <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Exposición Científica Avanzada. El expositor presenta datos globales y debe defender la validez de sus fuentes frente a cuestionamientos críticos de otros científicos.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 14: Ensayo Científico-Filosófico sobre Inteligencia Artificial <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Exposición Escrita de Nivel Superior. Integra evidencia técnica de computación con argumentos éticos y filosóficos bien argumentados.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 15: Historia Social del Término "Expósito" <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Evolución Lingüística y Social. Demuestra cómo una práctica de abandono infantil en la Antigua Roma influyó en el lenguaje y en los apellidos de orfanatos durante siglos hasta convertirse en el concepto actual de exhibición.</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: EJERCICIOS PRÁCTICOS -->
+      <section id="ejercicios" class="tab-panel">
+        <h2>Ejercicios Prácticos de Aplicación</h2>
+
+        <h3>Nivel Básico</h3>
+        <div class="card">
+          <p><strong>1. Etimología:</strong> Escribe las dos voces latinas que forman la palabra "exposición" y explica su significado literal.</p>
+        </div>
+        <div class="card">
+          <p><strong>2. Identificación:</strong> Indica si cada caso es exposición Oral, Escrita o Fotográfica: a) Una monografía de biología, b) Una charla de un astrónomo, c) Ajustar la obturación de una cámara.</p>
+        </div>
+        <div class="card">
+          <p><strong>3. Concepto Histórico:</strong> ¿Por qué a los niños abandonados se les asignaba el apellido "Expósito"?</p>
+        </div>
+        <div class="card">
+          <p><strong>4. Verdadero o Falso:</strong> En una exposición oral científica es innecesario permitir preguntas del público al finalizar. Justifica tu respuesta.</p>
+        </div>
+        <div class="card">
+          <p><strong>5. Selección:</strong> ¿Cuál es el objetivo principal de una exposición científica de divulgación? a) Confundir al público, b) Transmitir conocimiento comprensible y riguroso, c) Vender un producto comercial.</p>
+        </div>
+
+        <h3>Nivel Intermedio</h3>
+        <div class="card">
+          <p><strong>6. Estructuración:</strong> Describe las tres partes fundamentales que deben integrar el guion de una exposición oral científica escolar.</p>
+        </div>
+        <div class="card">
+          <p><strong>7. Cálculo Fotográfico:</strong> Si en una fotografía aumentas al doble el tiempo de obturación manteniendo la misma luz, ¿qué le sucede a la exposición?</p>
+        </div>
+        <div class="card">
+          <p><strong>8. Lenguaje Adecuado:</strong> ¿Cómo debe adaptar su lenguaje un estudiante al exponer un tema científico ante compañeros de primaria versus ante un jurado de profesores?</p>
+        </div>
+        <div class="card">
+          <p><strong>9. Subexposición vs Sobreexposición:</strong> Explica la diferencia de resultados visuales en una fotografía entre un diafragma casi cerrado y uno totalmente abierto.</p>
+        </div>
+        <div class="card">
+          <p><strong>10. Medios de Apoyo:</strong> Nombra dos recursos visuales útiles para acompañar una exposición científica escrita y dos para una exposición oral.</p>
+        </div>
+
+        <h3>Nivel Avanzado</h3>
+        <div class="card">
+          <p><strong>11. Diseño de Exposición:</strong> Elabora el esquema de una exposición científica oral de 5 minutos sobre "El reciclaje de plásticos en la escuela", incluyendo pregunta inicial y conclusión.</p>
+        </div>
+        <div class="card">
+          <p><strong>12. Análisis de Fallas:</strong> Un grupo expuso un tema científico excelente pero nadie en el público entendió el mensaje. Analiza 2 posibles errores en el tono, estructura o vocabulario.</p>
+        </div>
+        <div class="card">
+          <p><strong>13. Física de la Luz y Fotografía:</strong> Aplica la fórmula <code>Exposición = Iluminancia × Tiempo</code> para explicar por qué las fotos nocturnas requieren tripode y tiempos largos de obturación.</p>
+        </div>
+        <div class="card">
+          <p><strong>14. Comparación Académica:</strong> Compara la función de una "defensa de tesis" (exposición oral académica) con la de una "feria de ciencias escolar".</p>
+        </div>
+        <div class="card">
+          <p><strong>15. Uso Figurado Social:</strong> Escribe un microrelato o ejemplo donde una persona "quede expuesta" en su conducta e identifica por qué se usa esa metáfora.</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: REFLEXIÓN CRÍTICA -->
+      <section id="reflexion" class="tab-panel">
+        <h2>Preguntas de Reflexión Crítica</h2>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>1. Divulgación y Ética Científica:</strong> ¿Por qué los científicos tienen la responsabilidad social de exponer sus avances en un lenguaje sencillo para la población general y no solo para otros especialistas?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>2. Transformación Histórica del Lenguaje:</strong> ¿Cómo refleja el cambio de significado de la palabra "exposición" (de abandonar bebés a compartir arte o ciencia) la evolución de los valores de la humanidad?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>3. Exposición en la Era Digital:</strong> En las redes sociales actuales, ¿en qué medida estamos constantemente "exponiéndonos" y qué riesgos o beneficios tiene mostrar nuestra vida privada de forma pública?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>4. Control de Información en la Ciencia:</strong> ¿Qué ocurre cuando un descubrimiento científico importante no se expone ni publica debidamente a la comunidad internacional?</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 5: EVALUACIÓN FORMATIVA CON SOLUCIONES OCULTAS -->
+      <section id="evaluacion" class="tab-panel">
+        <h2>Evaluación Formativa Interactiva</h2>
+        <p>Resuelve las siguientes preguntas en tu cuaderno y presiona el botón para verificar tu análisis paso a paso.</p>
+
+        <!-- Pregunta 1 -->
+        <div class="card">
+          <div class="card-title">Pregunta 1: Definición y Etimología <span class="badge badge-basico">Básico</span></div>
+          <p>Explica el origen latino de la palabra exposición y cómo se relaciona con la acción de hacer una presentación en clase.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol1')">Mostrar Solución</button>
+          <div id="sol1" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            - Proveniente de <em>expositionis</em> (de <em>ex-</em> "hacia afuera" y <em>ponere</em> "colocar").<br>
+            - Significa literalmente poner algo fuera a la vista de los demás.<br>
+            - En clase, "exponer" es sacar de nuestro conocimiento personal una idea o investigación para ponerla a disposición de los compañeros y docentes.
+          </div>
+        </div>
+
+        <!-- Pregunta 2 -->
+        <div class="card">
+          <div class="card-title">Pregunta 2: Diferenciación de Tipos de Exposición <span class="badge badge-intermedio">Intermedio</span></div>
+          <p>Clasifica los siguientes 3 eventos e indica si se trata de Exposición Oral, Escrita, Científica o Fotográfica: 1) Un reporte impreso de laboratorio, 2) Una conferencia sobre robótica médica, 3) Ajustar la velocidad de obturación en una cámara réflex.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol2')">Mostrar Solución</button>
+          <div id="sol2" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            1. <strong>Reporte de laboratorio:</strong> Exposición Escrita e Informe Científico.<br>
+            2. <strong>Conferencia sobre robótica médica:</strong> Exposición Oral y Científica (Divulgativa).<br>
+            3. <strong>Ajustar velocidad de obturación:</strong> Exposición Fotográfica (Técnica).
+          </div>
+        </div>
+
+        <!-- Pregunta 3 -->
+        <div class="card">
+          <div class="card-title">Pregunta 3: Técnica Fotográfica de la Exposición <span class="badge badge-intermedio">Intermedio</span></div>
+          <p>Un fotógrafo quiere capturar una estrella por la noche pero la fotografía sale completamente negra. ¿Cuál es el problema técnico y cómo lo resuelve usando las variables de exposición?</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol3')">Mostrar Solución</button>
+          <div id="sol3" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            1. <strong>Diagnóstico:</strong> La imagen está <strong>subexpuesta</strong> por falta de luz que toque el sensor.<br>
+            2. <strong>Solución:</strong> Debe aplicar la fórmula <code>Exposición = Iluminancia × Tiempo</code>.<br>
+            3. Para resolverlo debe abrir más la <strong>apertura del diafragma</strong> para captar más luz e incrementar el tiempo mediante una menor <strong>velocidad de obturación</strong>.
+          </div>
+        </div>
+
+        <!-- Pregunta 4 -->
+        <div class="card">
+          <div class="card-title">Pregunta 4: Estructura de Exposición Oral Científica <span class="badge badge-avanzado">Avanzado</span></div>
+          <p>Ordena cronológicamente los pasos para preparar una defensa oral sobre un experimento escolar de fotosíntesis.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol4')">Mostrar Solución</button>
+          <div id="sol4" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            1. <strong>Introducción:</strong> Presentar la pregunta de investigación (¿Cómo influye la luz en las plantas?).<br>
+            2. <strong>Desarrollo:</strong> Explicar el método experimental, variables controladas y gráficos de resultados.<br>
+            3. <strong>Conclusión:</strong> Resumir los hallazgos comprobando o descartando la hipótesis inicial.<br>
+            4. <strong>Ronda de Preguntas:</strong> Responder dudas y recibir sugerencias del docente o público.
+          </div>
+        </div>
+
+        <!-- Pregunta 5 -->
+        <div class="card">
+          <div class="card-title">Pregunta 5: Análisis Crítico de Divulgación <span class="badge badge-avanzado">Avanzado</span></div>
+          <p>¿Por qué una exposición científica no debe limitarse únicamente a leer diapositivas cargadas de texto largo?</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol5')">Mostrar Solución</button>
+          <div id="sol5" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            - <strong>Razón Pedagógica:</strong> La exposición oral busca comunicar y explicar, no sustituir la lectura.<br>
+            - <strong>Atención del Público:</strong> Leer textos largos distrae a los oyentes y reduce la claridad del mensaje.<br>
+            - <strong>Buenas Prácticas:</strong> Las diapositivas deben contener solo conceptos clave, diagramas o imágenes sintéticas, mientras que el expositor demuestra dominio del tema explicando con sus propias palabras.
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- PIE DE PIZARRA -->
+    <footer class="pizarra-footer">
+      <p>Colegio Montano &copy; 2026 - Guía Educativa Interactiva de Comunicación y Lenguaje / Ciencias</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT PARA INTERACTIVIDAD Y NAVEGACIÓN -->
+  <script>
+    // Función para cambiar entre pestañas
+    function switchTab(evt, tabId) {
+      // Ocultar todos los paneles
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(panel => panel.classList.remove('active'));
+
+      // Desactivar estado activo en todos los botones
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      // Activar el panel y botón actual
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+
+    // Función para mostrar/ocultar soluciones
+    function toggleSolucion(id) {
+      const box = document.getElementById(id);
+      const btn = box.previousElementSibling;
+
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        btn.textContent = "Mostrar Solución";
+        btn.style.backgroundColor = "var(--verde-grisaceo)";
+      } else {
+        box.style.display = "block";
+        btn.textContent = "Ocultar Solución";
+        btn.style.backgroundColor = "var(--azul-principal)";
+      }
+    }
+
+    // Función para pantalla completa (Fullscreen API)
+    function toggleFullscreen() {
+      const elem = document.getElementById('pizarraFrame');
+
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) { /* Safari */
+          elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) { /* IE11 */
+          elem.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

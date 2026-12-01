@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pizarra Digital - Fenómenos Sociales (Colegio Montano)</title>
+  <style>
+    /* VARIABLES DE COLOR - COLEGIO MONTANO */
+    :root {
+      --azul-principal: #1269A8;
+      --amarillo-brillante: #F7D615;
+      --verde-grisaceo: #54887D;
+      --azul-claro: #88B5C7;
+      --verde-oliva: #A6B046;
+      --blanco-suave: #F2F5E9;
+      --texto-oscuro: #1A2B3C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #E2E8F0;
+      padding: 15px;
+      color: var(--texto-oscuro);
+    }
+
+    /* CONTENEDOR PRINCIPAL / PIZARRA */
+    .pizarra-frame {
+      max-width: 1100px;
+      margin: 0 auto;
+      background-color: var(--blanco-suave);
+      border: 8px solid var(--amarillo-brillante);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ENCABEZADO DE LA PIZARRA */
+    .pizarra-header {
+      background-color: var(--azul-principal);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 4px solid var(--verde-grisaceo);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-left img {
+      height: 50px;
+      background: white;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .header-title h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--amarillo-brillante);
+    }
+
+    .fullscreen-btn {
+      background-color: var(--amarillo-brillante);
+      color: var(--texto-oscuro);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+    }
+
+    .fullscreen-btn:hover {
+      background-color: #e0c110;
+      transform: scale(1.03);
+    }
+
+    /* MENÚ DE PESTAÑAS HORIZONTALES */
+    .tabs-menu {
+      display: flex;
+      background-color: #0d4e7d;
+      overflow-x: auto;
+      border-bottom: 2px solid var(--verde-grisaceo);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: white;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .tab-btn:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .tab-btn.active {
+      background-color: var(--blanco-suave);
+      color: var(--azul-principal);
+      border-top: 4px solid var(--amarillo-brillante);
+    }
+
+    /* CONTENIDO DE LA PIZARRA */
+    .pizarra-content {
+      padding: 25px;
+      min-height: 500px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ESTILOS DE TEXTO Y TARJETAS */
+    h2 {
+      color: var(--azul-principal);
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--verde-grisaceo);
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      color: var(--verde-grisaceo);
+      font-size: 1.2rem;
+      margin: 15px 0 10px 0;
+    }
+
+    p, li {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid var(--azul-claro);
+      border-left: 6px solid var(--azul-principal);
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-weight: bold;
+      color: var(--azul-principal);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .badge-basico { background-color: var(--verde-oliva); }
+    .badge-intermedio { background-color: var(--azul-claro); color: var(--texto-oscuro); }
+    .badge-avanzado { background-color: var(--azul-principal); }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .concept-box {
+      background-color: rgba(136, 181, 199, 0.2);
+      border: 1px solid var(--azul-claro);
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    /* TABLA ESTILIZADA */
+    .tabla-fenomenos {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .tabla-fenomenos th, .tabla-fenomenos td {
+      border: 1px solid #CBD5E1;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .tabla-fenomenos th {
+      background-color: var(--azul-principal);
+      color: white;
+    }
+
+    .tabla-fenomenos tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    /* BOTONES INTERACTIVOS DE SOLUCIÓN */
+    .btn-solucion {
+      background-color: var(--verde-grisaceo);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-solucion:hover {
+      background-color: #3f685f;
+    }
+
+    .solucion-box {
+      display: none;
+      background-color: #eaf2f5;
+      border-left: 4px solid var(--verde-oliva);
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* PIE DE PIZARRA */
+    .pizarra-footer {
+      background-color: var(--azul-principal);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.8rem;
+      border-top: 2px solid var(--amarillo-brillante);
+    }
+
+    @media (max-width: 600px) {
+      .header-title h1 { font-size: 1.1rem; }
+      .pizarra-content { padding: 15px; }
+      .tab-btn { padding: 10px 12px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTENEDOR TIPO PIZARRA DIGITAL -->
+  <div class="pizarra-frame" id="pizarraFrame">
+    
+    <!-- HEADER CON LOGO Y BOTÓN FULLSCREEN -->
+    <header class="pizarra-header">
+      <div class="header-left">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyEop0yf6lZ7Jk9MILZxF1rBj4Oqs5esyhIQ&s" alt="Logo Colegio Montano">
+        <div class="header-title">
+          <h1>Los Fenómenos Sociales</h1>
+          <p>Segundo Básico | Profra. Stephany Godoy</p>
+        </div>
+      </div>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()">
+        <span>⛶</span> Pantalla Completa
+      </button>
+    </header>
+
+    <!-- MENÚ DE PESTAÑAS HORIZONTALES -->
+    <nav class="tabs-menu">
+      <button class="tab-btn active" onclick="switchTab(event, 'teoria')">1. Teoría</button>
+      <button class="tab-btn" onclick="switchTab(event, 'ejemplos')">2. Ejemplos Resueltos</button>
+      <button class="tab-btn" onclick="switchTab(event, 'ejercicios')">3. Ejercicios Prácticos</button>
+      <button class="tab-btn" onclick="switchTab(event, 'reflexion')">4. Reflexión Crítica</button>
+      <button class="tab-btn" onclick="switchTab(event, 'evaluacion')">5. Evaluación Formativa</button>
+    </nav>
+
+    <!-- CONTENIDO INTERACTIVO -->
+    <main class="pizarra-content">
+
+      <!-- PESTAÑA 1: TEORÍA -->
+      <section id="teoria" class="tab-panel active">
+        <h2>¿Qué son los Fenómenos Sociales?</h2>
+        <p>Un <strong>fenómeno social</strong> es un hecho, proceso o comportamiento colectivo observable que surge de la interacción entre personas, grupos e instituciones, y que produce transformaciones directas en la estructura y organización de la sociedad.</p>
+        
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <div class="card-title">Concepto de "Hecho Social" (Émile Durkheim, 1895)</div>
+          <p>El sociólogo francés Émile Durkheim estableció que los hechos sociales son formas de <em>actuar, pensar y sentir</em> que son <strong>exteriores al individuo</strong>, tienen un carácter <strong>coercitivo</strong> (se nos imponen de manera sutil o formal) y son <strong>generales</strong> dentro de un grupo.</p>
+          <p><em>Ejemplos:</em> El idioma, el sistema monetario, las leyes o las normas de cortesía exigen nuestro cumplimiento y existían antes de que naciéramos.</p>
+        </div>
+
+        <h3>Características Principales de los Fenómenos Sociales</h3>
+        <div class="grid-container">
+          <div class="concept-box">
+            <h4>👥 Son Colectivos</h4>
+            <p>Afectan o implican a grupos humanos completos y no se limitan a la conducta aislada de un solo individuo.</p>
+          </div>
+          <div class="concept-box">
+            <h4>🔄 Son Dinámicos</h4>
+            <p>Evolucionan constantemente con el tiempo y varían según el contexto histórico, geográfico y cultural.</p>
+          </div>
+          <div class="concept-box">
+            <h4>🧩 Complejos y Multicausales</h4>
+            <p>Intervienen factores económicos, políticos, culturales y tecnológicos simultáneamente.</p>
+          </div>
+          <div class="concept-box">
+            <h4>🎯 Consecuencias Intencionadas y No Intencionadas</h4>
+            <p>Como señaló Robert K. Merton, las acciones colectivas generan frecuentemente efectos no planificados.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 25px;">Tipos de Fenómenos Sociales</h3>
+        <table class="tabla-fenomenos">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Ejemplos Clave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Demográficos</strong></td>
+              <td>Migración, urbanización, natalidad, despoblación rural.</td>
+            </tr>
+            <tr>
+              <td><strong>Económicos</strong></td>
+              <td>Desempleo, desigualdad social, globalización, inflación.</td>
+            </tr>
+            <tr>
+              <td><strong>Políticos</strong></td>
+              <td>Movimientos de protesta, abstención electoral, leyes públicas.</td>
+            </tr>
+            <tr>
+              <td><strong>Culturales y Tecnológicos</strong></td>
+              <td>Uso masivo de redes sociales, modas, tribus urbanas.</td>
+            </tr>
+            <tr>
+              <td><strong>Familiares y de Género</strong></td>
+              <td>Cambios en la estructura familiar, incorporación laboral femenina.</td>
+            </tr>
+            <tr>
+              <td><strong>Ambientales y Sanitarios</strong></td>
+              <td>Respuestas ante pandemias, conciencia colectiva sobre el cambio climático.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- PESTAÑA 2: EJEMPLOS RESUELTOS -->
+      <section id="ejemplos" class="tab-panel">
+        <h2>Ejemplos Resueltos por Niveles</h2>
+
+        <h3>Nivel Básico (Reconocimiento e Identificación)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 1: Las Modas Indumentarias <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Cultural. Aunque vestir es una elección personal, el estilo responde a una tendencia colectiva impulsada por el entorno y los medios.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 2: El Idioma Español en Guatemala <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Hecho Social / Cultural. Existía antes de nosotros y nos condiciona para interactuar y comunicar pensamientos dentro de la comunidad.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 3: Normas de Tránsito <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Político/Institucional. Poseen carácter coercitivo; la sociedad regula el comportamiento para mantener el orden público.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 4: El Aumento del Desempleo <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Económico. Afecta a miles de personas de forma simultánea y responde a situaciones financieras del país.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 5: El Uso del Quetzal (Moneda) <span class="badge badge-basico">Básico</span></div>
+          <p><strong>Análisis:</strong> Hecho Económico/Social. Su valor de cambio es una convención colectiva aceptada por la sociedad guatemalteca.</p>
+        </div>
+
+        <h3>Nivel Intermedio (Análisis de Causas y Relaciones)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 6: Urbanización de la Ciudad de Guatemala <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Demográfico. Se origina por la migración del campo a la ciudad en busca de trabajo, transformando vivienda, servicios y tráfico.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 7: Auge de las Redes Sociales en Jóvenes <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Tecnológico-Cultural. Cambia la forma de informarse, comunicarse e interactuar entre adolescentes, creando nuevas costumbres.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 8: La Migración Internacional <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Demográfico y Multicausal. Provocado por falta de oportunidades económicas, violencia o desastres, reconfigurando familias y comunidades.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 9: Incorporación de la Mujer al Mercado Laboral <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Social y de Género. Transforma la estructura familiar tradicional, el consumo y la equidad en el entorno profesional.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 10: La Colecta Nacional de Reciclaje <span class="badge badge-intermedio">Intermedio</span></div>
+          <p><strong>Análisis:</strong> Fenómeno Ambiental-Social. Refleja un cambio en los valores de la comunidad para mitigar problemas ambientales mediante acciones organizadas.</p>
+        </div>
+
+        <h3>Nivel Avanzado (Multicausalidad y Efectos Sistémicos)</h3>
+        <div class="card">
+          <div class="card-title">Ejemplo 11: Transformaciones en el Trabajo por Inteligencia Artificial <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Fenómeno Tecnológico-Económico. Combina automatización, reestructuración del empleo, cambios educativos y nuevas leyes laborales a escala global.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 12: Respuestas Sociales durante una Pandemia <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Fenómeno Sanitario, Económico y Político. Muestra cómo un problema biológico activa normas colectivas coercitivas (cuarentenas, mascarillas) e impactos en la economía local.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 13: Despoblación Rural y Envejecimiento del Campo <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Intersección Demográfica y Económica. La falta de jóvenes en comunidades rurales altera la producción agrícola, tradiciones ancestrales y la cobertura de servicios.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 14: Los Movimientos Ambientales Juveniles <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo:</strong> Fenómeno Político-Cultural Global. Jóvenes organizados mediante plataformas digitales presionan a gobiernos para modificar políticas energéticas e industriales.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Ejemplo 15: Consecuencias No Intencionadas de las Redes Sociales <span class="badge badge-avanzado">Avanzado</span></div>
+          <p><strong>Análisis Complejo (Teoría de Merton):</strong> Diseñadas para conectar a las personas (efecto intencionado), generaron también polarización de opiniones y ansiedad colectiva (efectos no intencionados).</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: EJERCICIOS PRÁCTICOS -->
+      <section id="ejercicios" class="tab-panel">
+        <h2>Ejercicios Prácticos de Clasificación y Análisis</h2>
+
+        <h3>Nivel Básico</h3>
+        <div class="card">
+          <p><strong>1. Identificación:</strong> Clasifica los siguientes hechos en Fenómeno Social o Decisión puramente Individual: a) La migración masiva, b) El color de camisa que elegiste hoy, c) La celebración de las fiestas patrias.</p>
+        </div>
+        <div class="card">
+          <p><strong>2. Concepto de Durkheim:</strong> ¿Por qué el idioma que hablamos se considera un "hecho social"? Menciona dos razones.</p>
+        </div>
+        <div class="card">
+          <p><strong>3. Tipo de Fenómeno:</strong> ¿A qué tipo pertenece el incremento acelerado de precios de la canasta básica (inflación)?</p>
+        </div>
+        <div class="card">
+          <p><strong>4. Verdadero o Falso:</strong> Los fenómenos sociales permanecen idénticos a lo largo de los siglos sin sufrir cambios. Justifica tu respuesta.</p>
+        </div>
+        <div class="card">
+          <p><strong>5. Selección:</strong> ¿Cuál de las siguientes disciplinas estudia los fenómenos sociales desde la distribución de recursos? a) Geología, b) Economía, c) Botánica.</p>
+        </div>
+
+        <h3>Nivel Intermedio</h3>
+        <div class="card">
+          <p><strong>6. Análisis Causa-Efecto:</strong> Describe dos causas económicas y dos consecuencias culturales del fenómeno de la urbanización.</p>
+        </div>
+        <div class="card">
+          <p><strong>7. Coercitación Social:</strong> Explica un ejemplo de norma de cortesía en el colegio que sea coercitiva (que sientas presión por cumplir aunque no haya cárcel).</p>
+        </div>
+        <div class="card">
+          <p><strong>8. Cuantitativo vs Qualitative:</strong> Si quieres estudiar el fenómeno del desempleo juvenil en Guatemala, ¿qué datos cuantitativos y cualitativos buscarías?</p>
+        </div>
+        <div class="card">
+          <p><strong>9. Dinámica Tecnológica:</strong> ¿Cómo cambió la educación presencial a virtual durante la emergencia sanitaria a nivel colectivo?</p>
+        </div>
+        <div class="card">
+          <p><strong>10. Consecuencia No Intencionada:</strong> Da un ejemplo de cómo una ley pensada para mejorar el tráfico de una ciudad terminó creando más congestionamiento en otra vía.</p>
+        </div>
+
+        <h3>Nivel Avanzado</h3>
+        <div class="card">
+          <p><strong>11. Multicausalidad:</strong> Elabora un mapa conceptual escrito que relacione la migración, la economía familiar y el uso de tecnologías en comunidades rurales.</p>
+        </div>
+        <div class="card">
+          <p><strong>12. Estudio de Caso:</strong> Diseña una propuesta de investigación escolar utilizando encuestas para evaluar el impacto de los videojuegos en el rendimiento social escolar.</p>
+        </div>
+        <div class="card">
+          <p><strong>13. Comparativa Teórica:</strong> Compara la postura de Durkheim (hechos externos) con la de Max Weber (sentido y significado que la persona le da a su conducta).</p>
+        </div>
+        <div class="card">
+          <p><strong>14. Predictibilidad:</strong> ¿Por qué las ciencias sociales tienen más dificultad para predecir el futuro que las ciencias naturales como la física?</p>
+        </div>
+        <div class="card">
+          <p><strong>15. Interdependencia Global:</strong> Explica cómo un conflicto armado al otro lado del mundo genera un fenómeno social y económico directo en el consumo de combustible en Guatemala.</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 4: REFLEXIÓN CRÍTICA -->
+      <section id="reflexion" class="tab-panel">
+        <h2>Preguntas de Reflexión Crítica</h2>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>1. Influencia Digital y Autonomía:</strong> ¿Hasta qué punto nuestras decisiones personales (como la ropa que compramos o la música que escuchamos) son libres, o están moldeadas por fenómenos sociales y algoritmos digitales?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>2. Empatía y Pensamiento Sociológico:</strong> ¿Por qué es importante evitar culpar individualmente a las personas por situaciones de desempleo o pobreza sin analizar primero los fenómenos sociales y económicos del país?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>3. Transformación Comunitaria:</strong> ¿Qué fenómeno social negativo observas en tu entorno escolar o vecinal y qué acción colectiva organizada de estudiantes podría ayudar a transformarlo?</p>
+        </div>
+        <div class="card" style="border-left-color: var(--amarillo-brillante);">
+          <p><strong>4. Uso de la Información:</strong> Cuando leemos noticias sobre protestas o cambios en leyes, ¿cómo podemos diferenciar entre la opinión individual y el análisis riguroso de un fenómeno social?</p>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 5: EVALUACIÓN FORMATIVA CON SOLUCIONES OCULTAS -->
+      <section id="evaluacion" class="tab-panel">
+        <h2>Evaluación Formativa Interactiva</h2>
+        <p>Resuelve las preguntas en tu cuaderno y presiona el botón interactivo para validar tu análisis paso a paso.</p>
+
+        <!-- Pregunta 1 -->
+        <div class="card">
+          <div class="card-title">Pregunta 1: Definición e Identificación <span class="badge badge-basico">Básico</span></div>
+          <p>Diferencia entre la acción de "dormir 8 horas" y el fenómeno de "la reducción colectiva de horas de sueño por uso de celulares". Justifica con las características aprendidas.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol1')">Mostrar Solución</button>
+          <div id="sol1" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            - <strong>Dormir 8 horas:</strong> Es un acto biológico e individual.<br>
+            - <strong>Reducción de sueño colectiva por celulares:</strong> Es un <strong>fenómeno social y tecnológico</strong> porque implica a un grupo masivo (colectivo), responde a un cambio cultural/tecnológico y ejerce una influencia condicionante en el estilo de vida actual.
+          </div>
+        </div>
+
+        <!-- Pregunta 2 -->
+        <div class="card">
+          <div class="card-title">Pregunta 2: Aplicación del Hecho Social de Durkheim <span class="badge badge-intermedio">Intermedio</span></div>
+          <p>Explica las tres características del hecho social tomando como ejemplo el uso del uniforme en el colegio.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol2')">Mostrar Solución</button>
+          <div id="sol2" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            1. <strong>Exterioridad:</strong> La regla del uniforme fue creada por el colegio antes del ingreso del estudiante actual.<br>
+            2. <strong>Coercitividad:</strong> Existe una norma y llamado de atención si no se porta correctamente.<br>
+            3. <strong>Generalidad:</strong> Aplica a todos los alumnos pertenecientes a la institución de manera compartida.
+          </div>
+        </div>
+
+        <!-- Pregunta 3 -->
+        <div class="card">
+          <div class="card-title">Pregunta 3: Clasificación de Fenómenos <span class="badge badge-intermedio">Intermedio</span></div>
+          <p>Clasifica los siguientes eventos según su ámbito: 1) Aumento del trabajo remoto, 2) Marchas por los derechos ambientales, 3) Crecimiento de la población urbana.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol3')">Mostrar Solución</button>
+          <div id="sol3" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            1. <strong>Aumento del trabajo remoto:</strong> Económico / Tecnológico.<br>
+            2. <strong>Marchas ambientales:</strong> Político / Cultural / Ambiental.<br>
+            3. <strong>Crecimiento de población urbana:</strong> Demográfico.
+          </div>
+        </div>
+
+        <!-- Pregunta 4 -->
+        <div class="card">
+          <div class="card-title">Pregunta 4: Consecuencias No Intencionadas <span class="badge badge-avanzado">Avanzado</span></div>
+          <p>Aplica el concepto de Robert K. Merton sobre "consecuencias no intencionadas" a la creación de aplicaciones de mensajería instantánea.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol4')">Mostrar Solución</button>
+          <div id="sol4" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            - <strong>Efecto Intencionado:</strong> Facilitar la comunicación rápida y económica entre familiares y amigos.<br>
+            - <strong>Efecto No Intencionado:</strong> Aparición de distracciones constantes en horario laboral/escolar, malentendidos por falta de tono verbal y malestar por la expectativa de respuesta inmediata.
+          </div>
+        </div>
+
+        <!-- Pregunta 5 -->
+        <div class="card">
+          <div class="card-title">Pregunta 5: Análisis Metodológico <span class="badge badge-avanzado">Avanzado</span></div>
+          <p>Diseña un método mixto (cuantitativo y cualitativo) para investigar las causas de la deserción escolar en una comunidad rural.</p>
+          <button class="btn-solucion" onclick="toggleSolucion('sol5')">Mostrar Solución</button>
+          <div id="sol5" class="solucion-box">
+            <strong>Solución paso a paso:</strong><br>
+            - <strong>Parte Cuantitativa:</strong> Aplicación de censos o encuestas para obtener la tasa exacta de estudiantes que abandonaron las aulas y el porcentaje con problemas económicos.<br>
+            - <strong>Parte Cualitativa:</strong> Realización de entrevistas en profundidad a padres y estudiantes para comprender los motivos familiares, aspiraciones y vivencias personales.
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- PIE DE PIZARRA -->
+    <footer class="pizarra-footer">
+      <p>Colegio Montano &copy; 2026 - Guía Educativa Interactiva de Ciencias Sociales</p>
+    </footer>
+
+  </div>
+
+  <!-- SCRIPT PARA INTERACTIVIDAD Y NAVEGACIÓN -->
+  <script>
+    // Función para cambiar entre pestañas
+    function switchTab(evt, tabId) {
+      // Ocultar todos los paneles
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(panel => panel.classList.remove('active'));
+
+      // Desactivar estado activo en todos los botones
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      // Activar el panel y botón actual
+      document.getElementById(tabId).classList.add('active');
+      evt.currentTarget.classList.add('active');
+    }
+
+    // Función para mostrar/ocultar soluciones
+    function toggleSolucion(id) {
+      const box = document.getElementById(id);
+      const btn = box.previousElementSibling;
+
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        btn.textContent = "Mostrar Solución";
+        btn.style.backgroundColor = "var(--verde-grisaceo)";
+      } else {
+        box.style.display = "block";
+        btn.textContent = "Ocultar Solución";
+        btn.style.backgroundColor = "var(--azul-principal)";
+      }
+    }
+
+    // Función para pantalla completa (Fullscreen API)
+    function toggleFullscreen() {
+      const elem = document.getElementById('pizarraFrame');
+
+      if (!document.fullscreenElement) {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) { /* Safari */
+          elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) { /* IE11 */
+          elem.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
